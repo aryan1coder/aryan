@@ -63,7 +63,7 @@ class SceneErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
 
 function StudioEnvironment() {
   return (
-    <Environment resolution={256} frames={1}>
+    <Environment resolution={128} frames={1}>
       <group rotation={[-Math.PI / 4, 0, 0]}>
         <Lightformer
           form="rect"
@@ -181,6 +181,7 @@ export default function SceneCanvas({
   const profile = useDeviceProfile();
   const [tierOverride, setTierOverride] = useState<PerformanceTier | null>(null);
   const [canvasReady, setCanvasReady] = useState(false);
+  const [postReady, setPostReady] = useState(false);
   const [contextLost, setContextLost] = useState(false);
   const unmountingRef = useRef(false);
 
@@ -215,8 +216,12 @@ export default function SceneCanvas({
     const rafId = window.requestAnimationFrame(() => {
       setCanvasReady(true);
     });
+    const postTimer = window.setTimeout(() => {
+      setPostReady(true);
+    }, 350);
     return () => {
       window.cancelAnimationFrame(rafId);
+      window.clearTimeout(postTimer);
     };
   }, []);
 
@@ -326,16 +331,13 @@ export default function SceneCanvas({
 
             {children}
 
-            {profile.enablePostprocessing && (
-              <EffectComposer
-                multisampling={activeSettings.multisampling}
-                enableNormalPass={false}
-              >
+            {profile.enablePostprocessing && postReady && (
+              <EffectComposer multisampling={0} enableNormalPass={false}>
                 <Bloom
-                  luminanceThreshold={1.12}
+                  luminanceThreshold={1.15}
                   luminanceSmoothing={0.25}
                   mipmapBlur
-                  intensity={1.15}
+                  intensity={1.0}
                 />
                 <Vignette eskil={false} offset={0.22} darkness={0.68} />
               </EffectComposer>

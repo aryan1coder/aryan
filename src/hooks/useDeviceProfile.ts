@@ -6,16 +6,16 @@ import type { DeviceProfile, DeviceTier } from '@/types';
 
 const DEFAULT_PROFILE: DeviceProfile = {
   tier: 'desktop',
-  performanceTier: 'high',
+  performanceTier: 'medium',
   width: 1440,
   height: 900,
-  dpr: [1, 2],
+  dpr: [1, 1.25],
   isTouch: false,
   prefersReducedMotion: false,
-  particleMultiplier: 1,
-  reflectorResolution: 1024,
-  reflectorBlur: [320, 90],
-  multisampling: 4,
+  particleMultiplier: 0.6,
+  reflectorResolution: 256,
+  reflectorBlur: [160, 50],
+  multisampling: 0,
   enableReflector: true,
   enablePostprocessing: true,
   enableCustomCursor: true,
@@ -63,15 +63,21 @@ export function useDeviceProfile(): DeviceProfile {
   const [profile, setProfile] = useState<DeviceProfile>(DEFAULT_PROFILE);
 
   useEffect(() => {
+    let resizeTimer: number | null = null;
     const update = () => setProfile(computeProfile());
+    const onResize = () => {
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(update, 150);
+    };
     update();
 
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     motionMq.addEventListener('change', update);
 
     return () => {
-      window.removeEventListener('resize', update);
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      window.removeEventListener('resize', onResize);
       motionMq.removeEventListener('change', update);
     };
   }, []);

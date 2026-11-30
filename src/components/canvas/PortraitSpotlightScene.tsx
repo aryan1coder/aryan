@@ -112,7 +112,7 @@ export default function PortraitSpotlightScene({
     const chamber = chamberRef.current;
     if (!chamber) return;
     const p = sceneProgressRef.current;
-    const isVisible = Math.abs(p.activeCameraY - CHAMBER_Y.manifesto) < 19;
+    const isVisible = Math.abs(p.activeCameraY - CHAMBER_Y.manifesto) < 20;
     isActiveRef.current = isVisible;
     chamber.visible = isVisible;
     if (!isVisible) return;

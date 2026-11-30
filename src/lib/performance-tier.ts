@@ -12,24 +12,24 @@ export interface PerformanceSettings {
 const TIER_PRESETS: Record<PerformanceTier, PerformanceSettings> = {
   high: {
     tier: 'high',
-    reflectorResolution: 1024,
-    reflectorBlur: [320, 90],
+    reflectorResolution: 512,
+    reflectorBlur: [160, 50],
     particleMultiplier: 1.0,
-    dpr: [1, 2],
-    multisampling: 4,
+    dpr: [1, 1.5],
+    multisampling: 0,
   },
   medium: {
     tier: 'medium',
-    reflectorResolution: 512,
-    reflectorBlur: [200, 60],
-    particleMultiplier: 0.65,
-    dpr: [1, 1.5],
+    reflectorResolution: 256,
+    reflectorBlur: [160, 50],
+    particleMultiplier: 0.6,
+    dpr: [1, 1.25],
     multisampling: 0,
   },
   low: {
     tier: 'low',
     reflectorResolution: 256,
-    reflectorBlur: [100, 32],
+    reflectorBlur: [120, 40],
     particleMultiplier: 0.35,
     dpr: [1, 1.25],
     multisampling: 0,
@@ -70,15 +70,14 @@ function probeWebGLRenderer(): string {
 }
 
 /**
- * Automatic client-side device capability detector evaluating:
- * - hardwareConcurrency & deviceMemory
- * - window.devicePixelRatio & screen width
- * - WebGL debug renderer string (if exposed)
- * - prefers-reduced-motion
+ * Automatic client-side device capability detector:
+ * - Only assigns 'high' to confirmed dedicated GPUs / Apple M-series desktop
+ * - Keeps integrated laptop graphics (Intel Core i3/UHD/Iris, Ryzen 5 Radeon Graphics)
+ *   safely on 'medium' (256 reflector, DPR 1.25) or 'low' so WebGL never stalls
  */
 export function detectPerformanceTier(): PerformanceSettings {
   if (typeof window === 'undefined') {
-    return TIER_PRESETS.high;
+    return TIER_PRESETS.medium;
   }
 
   if (cachedDetectedTier) {
@@ -88,7 +87,6 @@ export function detectPerformanceTier(): PerformanceSettings {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cores = navigator.hardwareConcurrency ?? 4;
   const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  const dpr = window.devicePixelRatio || 1;
   const width = window.innerWidth;
   const renderer = probeWebGLRenderer().toLowerCase();
 
@@ -103,10 +101,10 @@ export function detectPerformanceTier(): PerformanceSettings {
     renderer.includes('hd graphics') ||
     renderer.includes('iris') ||
     renderer.includes('radeon(tm) graphics') ||
+    renderer.includes('radeon graphics') ||
     renderer.includes('vega') ||
     renderer.includes('mali-') ||
-    renderer.includes('adreno (tm) 5') ||
-    renderer.includes('adreno (tm) 6');
+    renderer.includes('adreno');
 
   const isDedicatedGpu =
     renderer.includes('nvidia') ||
@@ -115,21 +113,14 @@ export function detectPerformanceTier(): PerformanceSettings {
     renderer.includes('gtx') ||
     renderer.includes('radeon rx') ||
     renderer.includes('apple m') ||
-    renderer.includes('arc');
+    renderer.includes('intel(r) arc') ||
+    renderer.includes('arc(tm)');
 
-  let tier: PerformanceTier = 'high';
+  let tier: PerformanceTier = 'medium';
 
-  if (prefersReduced || isSoftwareGpu || cores <= 2 || mem <= 2 || width < 640) {
+  if (prefersReduced || isSoftwareGpu || cores <= 4 || mem <= 4 || width < 768) {
     tier = 'low';
-  } else if (
-    width < 1024 ||
-    mem <= 4 ||
-    cores <= 4 ||
-    (isIntegratedGpu && !isDedicatedGpu) ||
-    (dpr > 2.5 && !isDedicatedGpu)
-  ) {
-    tier = 'medium';
-  } else if (isDedicatedGpu || (cores >= 8 && mem >= 8)) {
+  } else if (isDedicatedGpu && !isIntegratedGpu && width >= 1024 && mem >= 8) {
     tier = 'high';
   } else {
     tier = 'medium';

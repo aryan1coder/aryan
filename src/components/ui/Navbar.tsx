@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import {
   ALL_SECTION_IDS,
@@ -27,15 +27,19 @@ const DRAWER_LINKS: { id: NavSection['id']; num: string; label: string }[] = [
  */
 export default function Navbar() {
   const [activeId, setActiveId] = useState<NavSection['id']>('hero');
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let lastActive: NavSection['id'] = 'hero';
     const updateScroll = () => {
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
       const progress = docHeight > 0 ? window.scrollY / docHeight : 0;
-      setScrollProgress(Math.max(0, Math.min(1, progress)));
+      const clamped = Math.max(0, Math.min(1, progress));
+      if (progressBarRef.current) {
+        progressBarRef.current.style.width = `${Math.round(clamped * 1000) / 10}%`;
+      }
 
       const viewportMid = window.scrollY + window.innerHeight * 0.42;
       let current: NavSection['id'] = 'hero';
@@ -45,7 +49,10 @@ export default function Navbar() {
           current = id;
         }
       }
-      setActiveId(current);
+      if (current !== lastActive) {
+        lastActive = current;
+        setActiveId(current);
+      }
     };
 
     updateScroll();
@@ -81,11 +88,12 @@ export default function Navbar() {
           aria-label="Primary navigation"
           className="glass-pill pointer-events-auto relative mx-auto flex h-13 max-w-[1380px] items-center justify-between overflow-hidden rounded-full px-4 sm:h-14 sm:px-6"
         >
-          {/* Thin progress indicator */}
+          {/* Thin progress indicator (direct DOM update, zero React re-renders) */}
           <div
+            ref={progressBarRef}
             aria-hidden="true"
             className="absolute bottom-0 left-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#FF3B00] to-[#FFB800]"
-            style={{ width: `${Math.round(scrollProgress * 1000) / 10}%` }}
+            style={{ width: '0%' }}
           />
 
           {/* Left Monogram + Role matching Ref 1 & Ref 2 */}

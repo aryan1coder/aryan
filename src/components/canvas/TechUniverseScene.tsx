@@ -227,7 +227,7 @@ export default function TechUniverseScene({
     const chamber = chamberRef.current;
     if (!chamber) return;
     const p = sceneProgressRef.current;
-    const isVisible = Math.abs(p.activeCameraY - CHAMBER_Y.universe) < 19;
+    const isVisible = Math.abs(p.activeCameraY - CHAMBER_Y.universe) < 20;
     isActiveRef.current = isVisible;
     chamber.visible = isVisible;
     if (!isVisible) return;

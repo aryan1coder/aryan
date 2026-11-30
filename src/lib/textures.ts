@@ -47,7 +47,7 @@ export function loadCachedTexture(url: string): Promise<THREE.Texture> {
     .loadAsync(url)
     .then((tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
+      tex.anisotropy = 2;
       tex.needsUpdate = true;
       textureCache.set(url, tex);
       return tex;
