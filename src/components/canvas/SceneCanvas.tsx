@@ -75,15 +75,15 @@ function StudioEnvironment() {
         />
         <Lightformer
           form="rect"
-          intensity={1.6}
-          color="#FF3B00"
+          intensity={1.55}
+          color="#38BDF8"
           position={[0, 3.2, -6]}
           scale={[9, 2.2, 1]}
         />
         <Lightformer
           form="rect"
-          intensity={1.8}
-          color="#FFB800"
+          intensity={1.65}
+          color="#7DD3FC"
           position={[-6, 2.4, 2]}
           rotation={[0, Math.PI / 2, 0]}
           scale={[7, 1.5, 1]}
@@ -91,7 +91,7 @@ function StudioEnvironment() {
         <Lightformer
           form="rect"
           intensity={1.35}
-          color="#38BDF8"
+          color="#BAE6FD"
           position={[6, 2.8, 3]}
           rotation={[0, -Math.PI / 2, 0]}
           scale={[6, 1.8, 1]}
@@ -99,7 +99,7 @@ function StudioEnvironment() {
         <Lightformer
           form="ring"
           intensity={0.95}
-          color="#FF8A00"
+          color="#38BDF8"
           position={[0, -3.5, 0]}
           rotation={[Math.PI / 2, 0, 0]}
           scale={9}
@@ -147,9 +147,9 @@ function FpsAutoGuard({
       framesRef.current = 0;
       timeSumRef.current = 0;
 
-      // Sustained < ~31 FPS triggers smooth step-down
-      if (avgFrameMs > 32) {
-        cooldownRef.current = 3.5;
+      // Sustained > 28ms (~35 FPS) triggers smooth step-down
+      if (avgFrameMs > 28) {
+        cooldownRef.current = 3.0;
         onStepDown();
       }
     }
@@ -272,7 +272,7 @@ export default function SceneCanvas({
   const fallbackBackdrop = (
     <div
       data-testid="webgl-fallback"
-      className="fixed inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,59,0,0.22),#050505_72%)]"
+      className="fixed inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.22),#040814_72%)]"
     />
   );
 
@@ -307,9 +307,9 @@ export default function SceneCanvas({
             }}
             onCreated={handleCreated}
           >
-            <color attach="background" args={['#050505']} />
-            <ambientLight intensity={0.26} />
-            <directionalLight position={[2, 8, 6]} intensity={1.25} color="#FFFFFF" />
+            <color attach="background" args={['#040814']} />
+            <ambientLight intensity={0.28} />
+            <directionalLight position={[2, 8, 6]} intensity={1.2} color="#F8FAFC" />
             <StudioEnvironment />
 
             <FpsAutoGuard activeTier={activeTier} onStepDown={handleStepDown} />
@@ -326,18 +326,19 @@ export default function SceneCanvas({
               sceneProgressRef={sceneProgressRef}
               resolution={activeSettings.reflectorResolution}
               blur={activeSettings.reflectorBlur}
+              enableReflector={activeSettings.enableReflector}
               reducedMotion={profile.prefersReducedMotion}
             />
 
             {children}
 
-            {profile.enablePostprocessing && postReady && (
+            {profile.enablePostprocessing && postReady && activeSettings.enablePostprocessing && (
               <EffectComposer multisampling={0} enableNormalPass={false}>
                 <Bloom
-                  luminanceThreshold={1.15}
+                  luminanceThreshold={1.2}
                   luminanceSmoothing={0.25}
                   mipmapBlur
-                  intensity={1.0}
+                  intensity={0.78}
                 />
                 <Vignette eskil={false} offset={0.22} darkness={0.68} />
               </EffectComposer>

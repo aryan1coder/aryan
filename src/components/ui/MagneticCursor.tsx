@@ -98,17 +98,17 @@ export default function MagneticCursor() {
           width: interactive ? 34 : 20,
           height: interactive ? 34 : 20,
           scale: pressed ? 0.8 : 1,
-          borderColor: interactive ? 'rgba(255, 184, 0, 0.72)' : 'rgba(255, 255, 255, 0.25)',
-          backgroundColor: interactive ? 'rgba(255, 138, 0, 0.08)' : 'rgba(0,0,0,0)',
+          borderColor: interactive ? 'rgba(56, 189, 248, 0.78)' : 'rgba(186, 230, 253, 0.3)',
+          backgroundColor: interactive ? 'rgba(56, 189, 248, 0.1)' : 'rgba(0,0,0,0)',
         }}
         transition={{ duration: 0.15 }}
       />
       <motion.div
-        className="fixed left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_8px_#FF3B00]"
+        className="fixed left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_8px_#38BDF8]"
         style={{ x: dotX, y: dotY }}
         animate={{
           scale: pressed ? 1.45 : 1,
-          backgroundColor: interactive ? '#FFB800' : '#FF3B00',
+          backgroundColor: interactive ? '#BAE6FD' : '#38BDF8',
         }}
         transition={{ duration: 0.12 }}
       />

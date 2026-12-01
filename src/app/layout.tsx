@@ -32,7 +32,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#050505',
+  themeColor: '#040814',
   width: 'device-width',
   initialScale: 1,
 };
@@ -111,11 +111,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${anton.variable} ${cinzel.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark`}
     >
-      <body suppressHydrationWarning className="min-h-screen bg-[#050505] font-sans text-white antialiased selection:bg-[#FF3B00] selection:text-white">
+      <body suppressHydrationWarning className="min-h-screen bg-[#040814] font-sans text-[#F8FAFC] antialiased selection:bg-[#38BDF8] selection:text-[#040814]">
         <a
           href="#hero"
           suppressHydrationWarning
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[#FF3B00] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[#38BDF8] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-[#040814]"
         >
           Skip to content
         </a>

@@ -40,14 +40,14 @@ function wrapProjectTitle(title: string, maxChars = 20): [string, string] {
 }
 
 const NEON_PALETTES = [
-  { primary: '#FF3B00', secondary: '#38BDF8', accent: '#FFB800' },
-  { primary: '#38BDF8', secondary: '#FF3B00', accent: '#3ECF8E' },
-  { primary: '#FFB800', secondary: '#FF3B00', accent: '#38BDF8' },
-  { primary: '#FF3B00', secondary: '#FFB800', accent: '#38BDF8' },
-  { primary: '#3ECF8E', secondary: '#38BDF8', accent: '#FFB800' },
-  { primary: '#38BDF8', secondary: '#FFB800', accent: '#FF3B00' },
-  { primary: '#FF3B00', secondary: '#3ECF8E', accent: '#FFB800' },
-  { primary: '#FFB800', secondary: '#38BDF8', accent: '#FF3B00' },
+  { primary: '#38BDF8', secondary: '#7DD3FC', accent: '#BAE6FD' },
+  { primary: '#7DD3FC', secondary: '#38BDF8', accent: '#3ECF8E' },
+  { primary: '#BAE6FD', secondary: '#38BDF8', accent: '#7DD3FC' },
+  { primary: '#38BDF8', secondary: '#BAE6FD', accent: '#7DD3FC' },
+  { primary: '#3ECF8E', secondary: '#38BDF8', accent: '#BAE6FD' },
+  { primary: '#38BDF8', secondary: '#BAE6FD', accent: '#0EA5E9' },
+  { primary: '#7DD3FC', secondary: '#3ECF8E', accent: '#BAE6FD' },
+  { primary: '#BAE6FD', secondary: '#38BDF8', accent: '#7DD3FC' },
 ];
 
 function seededRandom(seed: number): number {

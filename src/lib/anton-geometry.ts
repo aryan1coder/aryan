@@ -182,7 +182,7 @@ export function createCondensedAryanGeometries(): {
 }
 
 /**
- * Creates a weathered fiery magma texture matching Reference 1 Hero typography.
+ * Creates a faceted diamond-blue & ice-crystal texture for the Hero ARYAN chronolith.
  */
 export function createFieryDisplayTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -191,16 +191,16 @@ export function createFieryDisplayTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, 0, 1024);
-    grad.addColorStop(0.0, '#FFB800');
-    grad.addColorStop(0.18, '#FF5C00');
-    grad.addColorStop(0.55, '#FF3B00');
-    grad.addColorStop(1.0, '#C81E00');
+    grad.addColorStop(0.0, '#BAE6FD');
+    grad.addColorStop(0.2, '#7DD3FC');
+    grad.addColorStop(0.55, '#38BDF8');
+    grad.addColorStop(1.0, '#0369A1');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 1024);
 
-    // Subtle distressed mineral flecks like Reference 1
-    ctx.fillStyle = 'rgba(20, 4, 0, 0.26)';
-    for (let i = 0; i < 480; i++) {
+    // Subtle crystalline facets
+    ctx.fillStyle = 'rgba(4, 16, 40, 0.24)';
+    for (let i = 0; i < 420; i++) {
       const s1 = Math.sin(i * 19.3 + 2.1) * 43758.54;
       const s2 = Math.sin(i * 71.7 + 4.9) * 29183.17;
       const r1 = s1 - Math.floor(s1);
@@ -210,8 +210,8 @@ export function createFieryDisplayTexture(): THREE.CanvasTexture {
       ctx.fillRect(r1 * 504, r2 * 1018, rw, rh);
     }
 
-    // Subtle crisp hot edge highlight at caps
-    ctx.fillStyle = 'rgba(255, 220, 140, 0.16)';
+    // Crisp ice highlight at cap edge
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
     ctx.fillRect(0, 0, 512, 16);
   }
   const tex = new THREE.CanvasTexture(canvas);

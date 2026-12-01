@@ -9,7 +9,7 @@ import { useDeviceProfile } from '@/hooks/useDeviceProfile';
 import { createCinemaDisplayMaterial } from '@/lib/materials';
 import { SCENE_CONFIG } from '@/lib/scene-config';
 import { getTransparentFallbackTexture } from '@/lib/textures';
-import { damp } from '@/lib/webgl';
+import { clamp, damp } from '@/lib/webgl';
 import {
   createEnergyRibbonMaterial,
   createPortraitStageMaterial,
@@ -166,10 +166,10 @@ function CinemaMonolith({
   const rimColor = isSelected
     ? project.accentColor
     : index % 3 === 0
-      ? '#FF3B00'
+      ? '#38BDF8'
       : index % 3 === 1
-        ? '#38BDF8'
-        : '#FFB800';
+        ? '#7DD3FC'
+        : '#BAE6FD';
 
   return (
     <group
@@ -186,10 +186,10 @@ function CinemaMonolith({
         document.body.style.cursor = '';
       }}
     >
-      {/* Smoked obsidian glass monolith housing */}
+      {/* Smoked midnight-navy glass monolith housing */}
       <mesh geometry={chassisGeo}>
         <meshStandardMaterial
-          color="#0B0B10"
+          color="#060D1F"
           metalness={0.82}
           roughness={0.2}
           envMapIntensity={1.55}
@@ -228,12 +228,17 @@ export default function CinemaWallScene({
 }: CinemaWallSceneProps) {
   const profile = useDeviceProfile();
   const loadedFloating = useCachedTexture(PROFILE.portraits.floatingBack);
+  const loadedDragon = useCachedTexture(PROFILE.portraits.dragonSnake);
   const floatingTexture = loadedFloating ?? getTransparentFallbackTexture();
+  const dragonTexture = loadedDragon ?? getTransparentFallbackTexture();
 
   const chamberRef = useRef<THREE.Group>(null);
   const isActiveRef = useRef(false);
   const rigRef = useRef<THREE.Group>(null);
+  const guardianGroupRef = useRef<THREE.Group>(null);
   const portraitRef = useRef<THREE.Mesh>(null);
+  const dragonBackRef = useRef<THREE.Mesh>(null);
+  const dragonCoilRef = useRef<THREE.Mesh>(null);
   const beamMeshRef = useRef<THREE.Mesh>(null);
   const impactOrbRef = useRef<THREE.Mesh>(null);
   const beamEndSmoothRef = useRef(new THREE.Vector3(0, 1.8, -3.5));
@@ -246,9 +251,9 @@ export default function CinemaWallScene({
 
   const portraitMat = useMemo(() => {
     return createPortraitStageMaterial(getTransparentFallbackTexture(), {
-      rimColor: '#FF8A00',
-      goldColor: '#FFB800',
-      rimStrength: 0.54,
+      rimColor: '#00d4ff',
+      goldColor: '#BAE6FD',
+      rimStrength: 0.58,
       fadeStart: 0.0,
       fadeEnd: 0.0,
       radialEdgeFade: 0.0,
@@ -256,7 +261,35 @@ export default function CinemaWallScene({
     });
   }, []);
 
-  const backlightMat = useMemo(() => createRadialGlowMaterial('#FF8A00', 0.36), []);
+  const dragonBackMat = useMemo(() => {
+    return createPortraitStageMaterial(getTransparentFallbackTexture(), {
+      rimColor: '#00d4ff',
+      goldColor: '#38BDF8',
+      rimStrength: 0.52,
+      fadeStart: 0.0,
+      fadeEnd: 0.0,
+      radialEdgeFade: 0.0,
+      sway: 0.036,
+      opacity: 0.96,
+    });
+  }, []);
+
+  const dragonCoilMat = useMemo(() => {
+    return createPortraitStageMaterial(getTransparentFallbackTexture(), {
+      rimColor: '#38BDF8',
+      goldColor: '#BAE6FD',
+      rimStrength: 0.56,
+      fadeStart: 0.0,
+      fadeEnd: 0.0,
+      radialEdgeFade: 0.0,
+      topClip: 0.44,
+      topFeather: 0.1,
+      sway: 0.022,
+      opacity: 0.95,
+    });
+  }, []);
+
+  const backlightMat = useMemo(() => createRadialGlowMaterial('#38BDF8', 0.36), []);
 
   // Zero-allocation pre-built tube BufferGeometry for the glowing energy beam
   const beamGeo = useMemo(() => {
@@ -295,9 +328,9 @@ export default function CinemaWallScene({
   const beamMat = useMemo(
     () =>
       createEnergyRibbonMaterial({
-        coreColor: '#FFE07A',
-        edgeColor: '#FF3B00',
-        hdrBoost: 2.05,
+        coreColor: '#BAE6FD',
+        edgeColor: '#38BDF8',
+        hdrBoost: 1.85,
         speed: 1.15,
         progress: 1.0,
         opacity: 0.95,
@@ -328,11 +361,23 @@ export default function CinemaWallScene({
       chassisGeo.dispose();
       rimGeo.dispose();
       portraitMat.dispose();
+      dragonBackMat.dispose();
+      dragonCoilMat.dispose();
       backlightMat.dispose();
       beamGeo.dispose();
       beamMat.dispose();
     };
-  }, [frontGeo, chassisGeo, rimGeo, portraitMat, backlightMat, beamGeo, beamMat]);
+  }, [
+    frontGeo,
+    chassisGeo,
+    rimGeo,
+    portraitMat,
+    dragonBackMat,
+    dragonCoilMat,
+    backlightMat,
+    beamGeo,
+    beamMat,
+  ]);
 
   useFrame((state, delta) => {
     const chamber = chamberRef.current;
@@ -346,18 +391,37 @@ export default function CinemaWallScene({
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     const isPhone = state.viewport.aspect < 0.72;
+    const scroll = clamp(p.projects, 0, 1);
     const activeSlot = GALLERY_SLOTS[selectedIndex] ?? GALLERY_SLOTS[0]!;
 
-    // Update floating figure texture & gentle levitation above floor rings
+    // Update floating figure + dragon-snake textures & subtle levitation/sway
     const pMat = portraitRef.current?.material as THREE.ShaderMaterial | undefined;
     if (pMat?.uniforms.uMap && pMat.uniforms.uMap.value !== floatingTexture) {
       pMat.uniforms.uMap.value = floatingTexture;
     }
     if (pMat?.uniforms.uTime) pMat.uniforms.uTime.value = t;
 
+    const dBackMat = dragonBackRef.current?.material as THREE.ShaderMaterial | undefined;
+    if (dBackMat?.uniforms.uMap && dBackMat.uniforms.uMap.value !== dragonTexture) {
+      dBackMat.uniforms.uMap.value = dragonTexture;
+    }
+    if (dBackMat?.uniforms.uTime) dBackMat.uniforms.uTime.value = t;
+
+    const dCoilMat = dragonCoilRef.current?.material as THREE.ShaderMaterial | undefined;
+    if (dCoilMat?.uniforms.uMap && dCoilMat.uniforms.uMap.value !== dragonTexture) {
+      dCoilMat.uniforms.uMap.value = dragonTexture;
+    }
+    if (dCoilMat?.uniforms.uTime) dCoilMat.uniforms.uTime.value = t;
+
     const floatY = profile.prefersReducedMotion ? 0 : Math.sin(t * 1.45) * 0.075;
-    if (portraitRef.current) {
-      portraitRef.current.position.y = -0.55 + floatY;
+    const breatheScale = profile.prefersReducedMotion ? 1 : 1 + Math.sin(t * 1.65) * 0.012;
+    if (guardianGroupRef.current) {
+      guardianGroupRef.current.position.y = -0.45 + floatY;
+      guardianGroupRef.current.scale.setScalar((isPhone ? 0.76 : 0.92) * breatheScale);
+      if (!profile.prefersReducedMotion) {
+        guardianGroupRef.current.rotation.y = (scroll - 0.5) * 0.16 + Math.sin(t * 0.5) * 0.04;
+        guardianGroupRef.current.rotation.z = Math.sin(t * 0.85) * 0.018;
+      }
     }
 
     // Rotate curved cinema wall smoothly to spotlight each project sequentially
@@ -464,32 +528,34 @@ export default function CinemaWallScene({
 
   const portraitHeight = 3.0;
   const portraitWidth = portraitHeight * (1792 / 2400);
+  const dragonHeight = 3.55;
+  const dragonWidth = dragonHeight * (575 / 539);
 
   return (
     <group ref={chamberRef} position={[0, CHAMBER_Y.projects, 0]}>
-      <pointLight position={[0, 4.0, -1.2]} color="#FFB800" intensity={14} distance={26} />
-      <pointLight position={[-5.0, 1.8, 2.2]} color="#FF3B00" intensity={7} distance={22} />
-      <pointLight position={[5.0, 1.8, 2.2]} color="#38BDF8" intensity={5.5} distance={22} />
+      <pointLight position={[0, 4.0, -1.2]} color="#7DD3FC" intensity={13} distance={26} />
+      <pointLight position={[-5.0, 1.8, 2.2]} color="#38BDF8" intensity={7} distance={22} />
+      <pointLight position={[5.0, 1.8, 2.2]} color="#BAE6FD" intensity={5.5} distance={22} />
 
       <mesh position={[0, 0.9, -5.8]} material={backlightMat}>
         <planeGeometry args={[20, 10]} />
       </mesh>
 
-      {/* Overhead metallic architectural soffit crown matching Reference 3 */}
+      {/* Overhead metallic architectural soffit crown */}
       <group position={[0, 4.15, -3.45]} rotation={[Math.PI / 2, 0, 0]}>
         <mesh>
           <torusGeometry args={[4.1, 0.055, 16, 120]} />
           <meshStandardMaterial
-            color="#262830"
-            metalness={0.94}
+            color="#0F1F3D"
+            metalness={0.92}
             roughness={0.18}
-            emissive="#FF8A00"
-            emissiveIntensity={0.25}
+            emissive="#38BDF8"
+            emissiveIntensity={0.28}
           />
         </mesh>
         <mesh position={[0, 0, 0.06]}>
           <torusGeometry args={[4.1, 0.015, 12, 120]} />
-          <meshBasicMaterial color="#FFB800" transparent opacity={0.55} />
+          <meshBasicMaterial color="#7DD3FC" transparent opacity={0.58} />
         </mesh>
       </group>
 
@@ -510,17 +576,42 @@ export default function CinemaWallScene({
         ))}
       </group>
 
-      {/* Scroll-Driven Glowing Golden-Orange 3D Energy Beam + Impact Orb */}
+      {/* Scroll-Driven Glowing Diamond-Blue 3D Energy Beam + Impact Orb */}
       <mesh ref={beamMeshRef} geometry={beamGeo} material={beamMat} frustumCulled={false} />
       <mesh ref={impactOrbRef}>
         <sphereGeometry args={[0.09, 16, 16]} />
-        <meshBasicMaterial color="#FFE49E" toneMapped={false} />
+        <meshBasicMaterial color="#BAE6FD" toneMapped={false} />
       </mesh>
 
-      {/* Center Floating Figure (/me/aryan-floating-back.png) hovering cleanly above glowing rings */}
-      <mesh ref={portraitRef} position={[0, -0.55, 1.85]} material={portraitMat}>
-        <planeGeometry args={[portraitWidth, portraitHeight]} />
-      </mesh>
+      {/* Center Floating Back-Facing Figure Wrapped Inside Blue Winged Dragon-Snake */}
+      <group ref={guardianGroupRef} position={[0, -0.45, 1.85]}>
+        <mesh
+          ref={dragonBackRef}
+          position={[0, 0.1, -0.16]}
+          renderOrder={9}
+          material={dragonBackMat}
+        >
+          <planeGeometry args={[dragonWidth, dragonHeight]} />
+        </mesh>
+
+        <mesh
+          ref={portraitRef}
+          position={[0, -0.1, 0]}
+          renderOrder={10}
+          material={portraitMat}
+        >
+          <planeGeometry args={[portraitWidth, portraitHeight]} />
+        </mesh>
+
+        <mesh
+          ref={dragonCoilRef}
+          position={[0, 0.1, 0.15]}
+          renderOrder={11}
+          material={dragonCoilMat}
+        >
+          <planeGeometry args={[dragonWidth, dragonHeight]} />
+        </mesh>
+      </group>
 
       <EmberParticles
         count={Math.round(56 * profile.particleMultiplier)}
@@ -529,19 +620,19 @@ export default function CinemaWallScene({
         spreadZ={6}
         speed={0.2}
         size={0.015}
-        color="#FF8A00"
-        hdrMultiplier={1.85}
+        color="#7DD3FC"
+        hdrMultiplier={1.7}
         floorY={-1.95}
         activeRef={isActiveRef}
       />
 
       <ChamberFloor
         y={-2.02}
-        ringColor="#FF8A00"
-        secondaryRingColor="#FFFFFF"
-        glowColor="#FF3B00"
-        glowOpacity={0.52}
-        ringOpacity={0.95}
+        ringColor="#38BDF8"
+        secondaryRingColor="#BAE6FD"
+        glowColor="#38BDF8"
+        glowOpacity={0.48}
+        ringOpacity={0.9}
         hdrRings
       />
     </group>

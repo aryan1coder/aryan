@@ -36,13 +36,13 @@ export default function ProjectsWallSection({
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <div className="pointer-events-none relative z-20 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-4 pb-5 pt-20 sm:px-8 sm:pb-7 sm:pt-24">
-          {/* Top-Left Ref 3 Editorial Typography */}
-          <div className="space-y-3">
+          {/* Top-Left High-Contrast Navy Glass Projects Header */}
+          <div className="max-w-xs space-y-2.5 rounded-2xl border border-[#38BDF8]/25 bg-[rgba(6,13,31,0.88)] p-4 shadow-[0_18px_45px_rgba(2,8,24,0.85)] backdrop-blur-xl">
             <div>
-              <h2 className="font-mono text-xs font-semibold tracking-[0.08em] text-[#FFB800]">
-                PROJECTS
+              <h2 className="font-mono text-xs font-semibold tracking-[0.08em] text-[#7DD3FC]">
+                PROJECTS · CLICK SCREEN TO INSPECT
               </h2>
-              <div className="mt-2 h-[1px] w-10 bg-[#FF8A00]/65" />
+              <div className="mt-2 h-[2px] w-10 bg-[#38BDF8]" />
             </div>
 
             <div className="space-y-0.5 font-mono text-[10.5px] tracking-[0.06em]">
@@ -51,8 +51,8 @@ export default function ProjectsWallSection({
                   key={line}
                   className={
                     i === PROFILE.projectsSubtitles.length - 1
-                      ? 'font-bold text-white'
-                      : 'text-[#9A9A9A]'
+                      ? 'font-bold text-[#F8FAFC]'
+                      : 'text-[#CBD5E1]'
                   }
                 >
                   {line}
@@ -69,7 +69,7 @@ export default function ProjectsWallSection({
                   type="button"
                   onClick={() => step(-1)}
                   aria-label="Previous project"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-[#050505]/80 text-white transition-colors hover:border-[#38BDF8]"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#38BDF8]/25 bg-[#040814]/85 text-[#F8FAFC] transition-colors hover:border-[#38BDF8]"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -77,14 +77,14 @@ export default function ProjectsWallSection({
                   type="button"
                   onClick={() => step(1)}
                   aria-label="Next project"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-[#050505]/80 text-white transition-colors hover:border-[#38BDF8]"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#38BDF8]/25 bg-[#040814]/85 text-[#F8FAFC] transition-colors hover:border-[#38BDF8]"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
 
               <div className="mr-1 min-w-0 max-w-[200px] sm:max-w-[240px]">
-                <p className="truncate font-sans text-xs font-semibold text-white">
+                <p className="truncate font-sans text-xs font-semibold text-[#F8FAFC]">
                   {selectedProject.indexLabel} · {selectedProject.title}
                 </p>
               </div>
@@ -94,7 +94,7 @@ export default function ProjectsWallSection({
                   href={selectedProject.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full bg-[#FF3B00] px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-white transition-colors hover:bg-[#FFB800] hover:text-[#050505]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#38BDF8] px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#040814] transition-colors hover:bg-[#BAE6FD]"
                 >
                   <span>LIVE DEMO</span>
                   <ExternalLink className="h-3 w-3" />
@@ -106,7 +106,7 @@ export default function ProjectsWallSection({
                   href={selectedProject.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#050505]/85 px-3 py-1 font-mono text-[10px] tracking-[0.06em] text-white transition-colors hover:border-[#38BDF8]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#38BDF8]/30 bg-[#040814]/85 px-3 py-1 font-mono text-[10px] tracking-[0.06em] text-[#F8FAFC] transition-colors hover:border-[#38BDF8]"
                 >
                   <LogoMark src="/logos/github.svg" alt="" needsLightTreatment className="h-3 w-3" />
                   <span>GITHUB</span>
@@ -117,7 +117,7 @@ export default function ProjectsWallSection({
                 type="button"
                 data-magnetic
                 onClick={onOpenModal}
-                className="inline-flex items-center gap-1 rounded-full border border-[#38BDF8]/65 bg-[#38BDF8]/14 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-white transition-colors hover:bg-[#38BDF8] hover:text-[#050505]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#7DD3FC]/65 bg-[#38BDF8]/18 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#F8FAFC] transition-colors hover:bg-[#7DD3FC] hover:text-[#040814]"
               >
                 <Layers className="h-3 w-3" />
                 <span>INSPECT</span>

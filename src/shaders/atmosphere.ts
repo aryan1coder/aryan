@@ -22,6 +22,9 @@ export function createPortraitStageMaterial(
     fadeStart?: number;
     fadeEnd?: number;
     radialEdgeFade?: number;
+    topClip?: number;
+    topFeather?: number;
+    sway?: number;
     opacity?: number;
   }
 ): THREE.ShaderMaterial {
@@ -31,20 +34,32 @@ export function createPortraitStageMaterial(
     side: THREE.DoubleSide,
     uniforms: {
       uMap: { value: texture },
-      uRimColor: { value: new THREE.Color(options?.rimColor ?? '#FF3B00') },
-      uGoldColor: { value: new THREE.Color(options?.goldColor ?? '#FFB800') },
-      uRimStrength: { value: options?.rimStrength ?? 0.56 },
+      uRimColor: { value: new THREE.Color(options?.rimColor ?? '#38BDF8') },
+      uGoldColor: { value: new THREE.Color(options?.goldColor ?? '#7DD3FC') },
+      uRimStrength: { value: options?.rimStrength ?? 0.52 },
       uFadeStart: { value: options?.fadeStart ?? 0.0 },
       uFadeEnd: { value: options?.fadeEnd ?? 0.0 },
       uRadialEdgeFade: { value: options?.radialEdgeFade ?? 0.0 },
+      uTopClip: { value: options?.topClip ?? 1.0 },
+      uTopFeather: { value: options?.topFeather ?? 0.0 },
+      uSway: { value: options?.sway ?? 0.0 },
       uOpacity: { value: options?.opacity ?? 1.0 },
       uTime: { value: 0 },
     },
     vertexShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uSway;
       varying vec2 vUv;
       void main() {
         vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec3 pos = position;
+        if (uSway > 0.0001) {
+          float edgeSpan = abs(uv.x - 0.5) * 2.0;
+          float wave = sin(uTime * 1.45 + uv.y * 4.2 + edgeSpan * 2.5);
+          pos.z += wave * uSway * (0.25 + edgeSpan * 0.75);
+          pos.y += cos(uTime * 1.15 + uv.x * 3.1415) * (uSway * 0.28) * edgeSpan;
+        }
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
@@ -56,6 +71,8 @@ export function createPortraitStageMaterial(
       uniform float uFadeStart;
       uniform float uFadeEnd;
       uniform float uRadialEdgeFade;
+      uniform float uTopClip;
+      uniform float uTopFeather;
       uniform float uOpacity;
       uniform float uTime;
       varying vec2 vUv;
@@ -85,6 +102,10 @@ export function createPortraitStageMaterial(
           ? smoothstep(uFadeEnd, uFadeStart, vUv.y)
           : 1.0;
 
+        float topMask = uTopClip < 0.999
+          ? 1.0 - smoothstep(max(0.0, uTopClip - max(0.01, uTopFeather)), uTopClip, vUv.y)
+          : 1.0;
+
         float radialMask = 1.0;
         if (uRadialEdgeFade > 0.001) {
           vec2 ellip = (vUv - vec2(0.5, 0.56)) * vec2(1.9, 1.85);
@@ -92,7 +113,8 @@ export function createPortraitStageMaterial(
           radialMask = smoothstep(1.0, 1.0 - max(0.05, uRadialEdgeFade), radialDist);
         }
 
-        float finalAlpha = tex.a * bottomFade * radialMask * uOpacity;
+        float finalAlpha = tex.a * bottomFade * topMask * radialMask * uOpacity;
+        if (finalAlpha < 0.01) discard;
         gl_FragColor = vec4(baseColor, finalAlpha);
       }
     `,
@@ -122,8 +144,8 @@ export function createEnergyRibbonMaterial(options?: {
       uProgress: { value: options?.progress ?? 1.0 },
       uSpeed: { value: options?.speed ?? 0.6 },
       uHdrBoost: { value: options?.hdrBoost ?? 1.85 },
-      uCoreColor: { value: new THREE.Color(options?.coreColor ?? '#FFB800') },
-      uEdgeColor: { value: new THREE.Color(options?.edgeColor ?? '#FF3B00') },
+      uCoreColor: { value: new THREE.Color(options?.coreColor ?? '#7DD3FC') },
+      uEdgeColor: { value: new THREE.Color(options?.edgeColor ?? '#38BDF8') },
       uOpacity: { value: options?.opacity ?? 0.92 },
     },
     vertexShader: /* glsl */ `
@@ -181,7 +203,7 @@ export function createMetallicLineMaterial(options?: {
     uniforms: {
       uTime: { value: 0 },
       uProgress: { value: 1.0 },
-      uColor: { value: new THREE.Color(options?.color ?? '#FFB800') },
+      uColor: { value: new THREE.Color(options?.color ?? '#38BDF8') },
       uHdrBoost: { value: options?.hdrBoost ?? 1.55 },
       uOpacity: { value: options?.opacity ?? 0.85 },
     },
@@ -228,9 +250,9 @@ export function createSmokeBackdropMaterial(options?: {
     uniforms: {
       uTime: { value: 0 },
       uIntensity: { value: options?.intensity ?? 0.45 },
-      uColorHot: { value: new THREE.Color(options?.colorHot ?? '#FF3B00') },
-      uColorDeep: { value: new THREE.Color(options?.colorDeep ?? '#5C1804') },
-      uColorGold: { value: new THREE.Color(options?.colorGold ?? '#FF8A00') },
+      uColorHot: { value: new THREE.Color(options?.colorHot ?? '#38BDF8') },
+      uColorDeep: { value: new THREE.Color(options?.colorDeep ?? '#071B36') },
+      uColorGold: { value: new THREE.Color(options?.colorGold ?? '#7DD3FC') },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -297,7 +319,7 @@ export function createSmokeBackdropMaterial(options?: {
 /**
  * Soft additive halo for studio backlighting.
  */
-export function createRadialGlowMaterial(color = '#FF3B00', opacity = 0.36): THREE.ShaderMaterial {
+export function createRadialGlowMaterial(color = '#38BDF8', opacity = 0.36): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -329,8 +351,8 @@ export function createRadialGlowMaterial(color = '#FF3B00', opacity = 0.36): THR
 }
 
 /**
- * Animated liquid-glass surface ripple, subtle Fresnel #FF3B00 / #FFB800 rim reflections,
- * and obsidian refractive sheen layered over the MeshReflectorMaterial stage floor.
+ * Animated liquid-glass surface ripple, subtle Fresnel #38BDF8 / #7DD3FC rim reflections,
+ * and midnight-navy refractive sheen layered over the MeshReflectorMaterial stage floor.
  */
 export function createLiquidGlassRippleMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -339,10 +361,10 @@ export function createLiquidGlassRippleMaterial(): THREE.ShaderMaterial {
     blending: THREE.AdditiveBlending,
     uniforms: {
       uTime: { value: 0 },
-      uRimCrimson: { value: new THREE.Color('#FF3B00') },
-      uRimAmber: { value: new THREE.Color('#FFB800') },
-      uTint: { value: new THREE.Color('#06070a') },
-      uOpacity: { value: 0.42 },
+      uRimCrimson: { value: new THREE.Color('#38BDF8') },
+      uRimAmber: { value: new THREE.Color('#BAE6FD') },
+      uTint: { value: new THREE.Color('#071021') },
+      uOpacity: { value: 0.4 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -402,9 +424,9 @@ export function createLiquidGlassRippleMaterial(): THREE.ShaderMaterial {
 }
 
 /**
- * Scroll-driven atmospheric crimson-amber framing smoke curtain:
- * - At scroll 0.0: subtle fiery crimson (#FF3B00) & amber (#FFB800) wisps frame the outer viewport
- *   without blocking Aryan's centerpiece silhouette or ARYAN monolith.
+ * Scroll-driven atmospheric midnight-navy & diamond-blue framing smoke curtain:
+ * - At scroll 0.0: subtle ice mist (#BAE6FD) & diamond blue (#38BDF8) wisps frame the outer viewport
+ *   without blocking Aryan's centerpiece silhouette or ARYAN chronolith.
  * - As scroll progresses 0.0 -> 1.0: smoke smoothly parts outward, thins out, and dissolves.
  * - Reversing scroll brings the framing smoke back smoothly.
  */
@@ -416,10 +438,10 @@ export function createScrollSmokeMaterial(): THREE.ShaderMaterial {
     uniforms: {
       uTime: { value: 0 },
       uProgress: { value: 0 },
-      uColorVoid: { value: new THREE.Color('#090708') },
-      uColorSmoke: { value: new THREE.Color('#28120B') },
-      uColorCrimson: { value: new THREE.Color('#FF3B00') },
-      uColorGold: { value: new THREE.Color('#FFB800') },
+      uColorVoid: { value: new THREE.Color('#040814') },
+      uColorSmoke: { value: new THREE.Color('#071021') },
+      uColorCrimson: { value: new THREE.Color('#38BDF8') },
+      uColorGold: { value: new THREE.Color('#BAE6FD') },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -492,6 +514,130 @@ export function createScrollSmokeMaterial(): THREE.ShaderMaterial {
         float scrollFade = 1.0 - smoothstep(0.12, 0.98, p);
         float alpha = clamp(density * scrollFade * 0.78, 0.0, 0.78);
         gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
+}
+
+/**
+ * GPU vertex-interpolated particle assembly shader for the 10,000+ About Chronosphere Guardian
+ * (back-facing user silhouette + coiling blue dragon-snake).
+ * Supports per-particle RGB `aColor`, cascading time-stream spiral convergence (`uAssemble`),
+ * idle breathing/swirl, and subtle mouse/scroll dispersion (`uPointer`, `uScrollRipple`).
+ */
+export function createParticleAssemblyMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+    uniforms: {
+      uTime: { value: 0 },
+      uAssemble: { value: 0 },
+      uPixelRatio: { value: 1.25 },
+      uBaseSize: { value: 16.5 },
+      uPointer: { value: new THREE.Vector3(0, 0, 0) },
+      uPointerActive: { value: 0 },
+      uScrollRipple: { value: 0 },
+      uCoreColor: { value: new THREE.Color('#BAE6FD') },
+      uAccentColor: { value: new THREE.Color('#38BDF8') },
+      uOpacity: { value: 0.92 },
+    },
+    vertexShader: /* glsl */ `
+      attribute vec3 aTargetPos;
+      attribute vec3 aColor;
+      attribute float aPhase;
+      attribute float aSize;
+
+      uniform float uTime;
+      uniform float uAssemble;
+      uniform float uPixelRatio;
+      uniform float uBaseSize;
+      uniform vec3 uPointer;
+      uniform float uPointerActive;
+      uniform float uScrollRipple;
+
+      varying float vMix;
+      varying float vPhase;
+      varying vec3 vColor;
+
+      void main() {
+        // Stagger particle arrival smoothly across orbital streams
+        float startAt = aPhase * 0.28;
+        float stagger = smoothstep(startAt, min(1.0, startAt + 0.72), clamp(uAssemble, 0.0, 1.0));
+        float eased = stagger * stagger * (3.0 - 2.0 * stagger);
+
+        // Curved spiral arc during flight from orbital time-stream into silhouette + dragon shape
+        float inFlight = 1.0 - eased;
+        float twistAngle = inFlight * (2.6 + aPhase * 2.2);
+        float cTw = cos(twistAngle);
+        float sTw = sin(twistAngle);
+
+        vec3 originSwirl = vec3(
+          position.x * cTw - position.z * sTw,
+          position.y + sin(uTime * 0.9 + aPhase * 6.2831) * inFlight * 0.28,
+          position.x * sTw + position.z * cTw
+        );
+
+        // Gentle idle breathing & coil undulation once assembled
+        float breathe = eased * (1.0 + sin(uTime * 1.45 + aPhase * 3.1415) * 0.014);
+        vec3 assembledPos = vec3(
+          aTargetPos.x * breathe + sin(uTime * 1.1 + aTargetPos.y * 2.2) * eased * 0.012,
+          aTargetPos.y * breathe + sin(uTime * 1.2 + aPhase * 6.2831) * eased * 0.012,
+          aTargetPos.z + cos(uTime * 1.35 + aTargetPos.x * 2.1) * eased * 0.015
+        );
+
+        vec3 finalPos = mix(originSwirl, assembledPos, eased);
+
+        // Subtle mouse hover & scroll dispersion ripple with automatic snap-back
+        if (uPointerActive > 0.001) {
+          vec2 deltaXY = finalPos.xy - uPointer.xy;
+          float d = length(deltaXY);
+          float radius = 0.85;
+          if (d < radius) {
+            float push = smoothstep(radius, 0.0, d) * uPointerActive * eased;
+            vec2 dir = d > 0.001 ? deltaXY / d : vec2(cos(aPhase * 6.28), sin(aPhase * 6.28));
+            finalPos.xy += dir * push * 0.34;
+            finalPos.z += push * 0.28;
+          }
+        }
+
+        if (uScrollRipple > 0.001) {
+          float rip = sin(finalPos.y * 3.4 - uTime * 4.5 + aPhase * 6.2831) * uScrollRipple;
+          finalPos.x += rip * 0.09;
+          finalPos.z += rip * 0.12;
+        }
+
+        vMix = eased;
+        vPhase = aPhase;
+        vColor = aColor;
+
+        vec4 mvPosition = modelViewMatrix * vec4(finalPos, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        float dist = max(-mvPosition.z, 1.2);
+        gl_PointSize = clamp(aSize * uPixelRatio * (uBaseSize / dist) * (0.76 + 0.32 * eased), 1.6, 11.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${PRECISION_HEADER}
+      uniform vec3 uCoreColor;
+      uniform vec3 uAccentColor;
+      uniform float uOpacity;
+      varying float vMix;
+      varying float vPhase;
+      varying vec3 vColor;
+
+      void main() {
+        vec2 c = gl_PointCoord - vec2(0.5);
+        float r = length(c);
+        if (r > 0.5) discard;
+
+        float soft = pow(max(1.0 - r * 2.0, 0.0), 1.75);
+        float core = smoothstep(0.24, 0.0, r);
+        vec3 baseTint = dot(vColor, vec3(1.0)) > 0.01 ? vColor : mix(uAccentColor, uCoreColor, 0.45);
+        vec3 col = mix(baseTint, uCoreColor, core * 0.42);
+        float boost = 1.05 + core * 0.45;
+        gl_FragColor = vec4(col * boost, soft * uOpacity * (0.36 + 0.64 * vMix));
       }
     `,
   });

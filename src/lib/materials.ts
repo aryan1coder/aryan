@@ -12,15 +12,15 @@ export function createObsidianGlassMaterial(options?: {
   tint?: string;
 }): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
-    color: options?.tint ?? '#0B0B0F',
+    color: options?.tint ?? '#071021',
     transparent: true,
-    opacity: options?.opacity ?? 0.8,
+    opacity: options?.opacity ?? 0.82,
     roughness: options?.roughness ?? 0.14,
-    metalness: 0.18,
+    metalness: 0.22,
     clearcoat: options?.clearcoat ?? 1.0,
     clearcoatRoughness: 0.08,
     reflectivity: 1.0,
-    envMapIntensity: 1.9,
+    envMapIntensity: 1.75,
   });
 }
 
@@ -32,12 +32,12 @@ export function createBronzeMetalMaterial(options?: {
   metalness?: number;
 }): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
-    color: options?.color ?? '#8C6239',
-    metalness: options?.metalness ?? 0.88,
-    roughness: options?.roughness ?? 0.24,
-    emissive: options?.emissive ?? '#FF8A00',
-    emissiveIntensity: options?.emissiveIntensity ?? 0.16,
-    envMapIntensity: 1.65,
+    color: options?.color ?? '#1E3A5F',
+    metalness: options?.metalness ?? 0.86,
+    roughness: options?.roughness ?? 0.22,
+    emissive: options?.emissive ?? '#38BDF8',
+    emissiveIntensity: options?.emissiveIntensity ?? 0.18,
+    envMapIntensity: 1.55,
   });
 }
 
@@ -48,17 +48,17 @@ export function createGlossyLogoGlassMaterial(options?: {
   active?: boolean;
 }): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
-    color: options?.tinted === false ? '#111218' : '#0B0B0F',
+    color: options?.tinted === false ? '#0B162C' : '#060D1F',
     transparent: true,
-    opacity: options?.dimmed ? 0.36 : 0.84,
+    opacity: options?.dimmed ? 0.36 : 0.86,
     roughness: 0.12,
-    metalness: 0.16,
+    metalness: 0.18,
     clearcoat: 1.0,
     clearcoatRoughness: 0.06,
     reflectivity: 1.0,
-    envMapIntensity: 2.1,
+    envMapIntensity: 1.9,
     emissive: options?.active && options?.glowColor ? options.glowColor : '#000000',
-    emissiveIntensity: options?.active ? 0.32 : 0,
+    emissiveIntensity: options?.active ? 0.34 : 0,
   });
 }
 

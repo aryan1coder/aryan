@@ -37,20 +37,20 @@ export default function TechUniverseSection({
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <div className="pointer-events-none relative z-20 mx-auto flex h-full max-w-[1440px] flex-col px-4 pt-20 sm:px-8 sm:pt-22">
-          {/* Top-Center Cinzel Editorial Header */}
-          <div className="flex flex-col items-center text-center">
-            <h2 className="type-cinzel-title drop-shadow-[0_0_24px_rgba(255,138,0,0.38)]">
+          {/* Top-Center High-Contrast Navy Glass Header */}
+          <div className="mx-auto flex max-w-2xl flex-col items-center rounded-2xl border border-[#38BDF8]/25 bg-[rgba(6,13,31,0.88)] px-5 py-3.5 text-center shadow-[0_18px_45px_rgba(2,8,24,0.85)] backdrop-blur-xl">
+            <h2 className="type-cinzel-title text-[#F8FAFC] drop-shadow-[0_0_24px_rgba(56,189,248,0.35)]">
               THE TECH UNIVERSE
             </h2>
-            <p className="mt-1.5 font-mono text-[10px] tracking-[0.08em] text-[#9A9A9A] sm:text-[11px]">
-              A MULTIDISCIPLINARY DIGITAL ENVIRONMENT
+            <p className="mt-1 font-mono text-[10px] tracking-[0.08em] text-[#CBD5E1] sm:text-[11px]">
+              A MULTIDISCIPLINARY DIGITAL ENVIRONMENT · CLICK ANY CUBE TO INSPECT
             </p>
 
             {/* Category Filter Pills */}
             <div
               role="tablist"
               aria-label="Filter technology cubes"
-              className="glass-pill pointer-events-auto mt-3 inline-flex flex-wrap justify-center gap-1 rounded-full p-1"
+              className="pointer-events-auto mt-3 inline-flex flex-wrap justify-center gap-1 rounded-full border border-[#38BDF8]/20 bg-[#040814]/85 p-1"
             >
               {CATEGORIES.map((cat) => {
                 const active = categoryFilter === cat;
@@ -64,8 +64,8 @@ export default function TechUniverseSection({
                     onClick={() => onChangeFilter(cat)}
                     className={`rounded-full px-3 py-1 font-mono text-[9.5px] tracking-[0.06em] transition-colors sm:text-[10px] ${
                       active
-                        ? 'bg-[#FF3B00] text-white'
-                        : 'text-[#9A9A9A] hover:text-white'
+                        ? 'bg-[#38BDF8] font-semibold text-[#040814]'
+                        : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
                     }`}
                   >
                     {cat}
@@ -77,14 +77,14 @@ export default function TechUniverseSection({
 
           {/* Minimal hover tooltip — appears only on 3D cube hover */}
           {hoveredTech && !selectedTech && (
-            <div className="glass-pill pointer-events-none mx-auto mt-4 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5">
-              <span className="font-sans text-xs font-semibold tracking-normal text-white">
+            <div className="pointer-events-none mx-auto mt-4 inline-flex items-center gap-2.5 rounded-full border border-[#38BDF8]/35 bg-[rgba(6,13,31,0.92)] px-4 py-1.5 backdrop-blur-md">
+              <span className="font-sans text-xs font-semibold tracking-normal text-[#F8FAFC]">
                 {hoveredTech.name}
               </span>
-              <span className="font-mono text-[10px] tracking-[0.06em] text-[#FFB800]">
+              <span className="font-mono text-[10px] tracking-[0.06em] text-[#7DD3FC]">
                 {hoveredTech.category}
               </span>
-              <span className="border-l border-white/15 pl-2.5 font-mono text-[9.5px] tracking-[0.06em] text-[#9A9A9A]">
+              <span className="border-l border-[#38BDF8]/25 pl-2.5 font-mono text-[9.5px] tracking-[0.06em] text-[#CBD5E1]">
                 Click to inspect
               </span>
             </div>

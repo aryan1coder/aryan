@@ -54,10 +54,10 @@ function createSmokeTextureDataUrl(): string {
       }
       const density = Math.max(0, Math.min(1, (val - 0.26) / 0.62));
       const idx = (py * size + px) * 4;
-      // Rich crimson-amber tinted smoke wisps
-      data[idx] = Math.round(48 + density * 207);
-      data[idx + 1] = Math.round(14 + density * 86);
-      data[idx + 2] = Math.round(10 + density * 18);
+      // Rich midnight-navy and diamond-blue tinted smoke wisps
+      data[idx] = Math.round(10 + density * 48);
+      data[idx + 1] = Math.round(28 + density * 155);
+      data[idx + 2] = Math.round(64 + density * 185);
       data[idx + 3] = Math.round(density * 185);
     }
   }
@@ -156,11 +156,11 @@ const ScrollAwakeningOverlay = React.forwardRef<ScrollAwakeningHandle>(
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-30 h-[100svh] w-screen overflow-hidden"
       >
-        {/* Full-screen Base Fiery & Obsidian Atmospheric Smoke Layer */}
+        {/* Full-screen Base Midnight-Navy & Diamond-Blue Atmospheric Smoke Layer */}
         <div
           ref={smokeBaseRef}
           style={{ opacity: 0.85 }}
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_28%,rgba(255,59,0,0.38)_0%,transparent_52%),radial-gradient(ellipse_at_80%_26%,rgba(255,184,0,0.3)_0%,transparent_50%),radial-gradient(ellipse_at_24%_78%,rgba(255,138,0,0.34)_0%,transparent_54%),radial-gradient(ellipse_at_76%_76%,rgba(255,59,0,0.34)_0%,transparent_54%),radial-gradient(circle_at_50%_50%,rgba(5,5,5,0.12)_22%,rgba(5,5,5,0.72)_76%)] will-change-transform"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_28%,rgba(56,189,248,0.34)_0%,transparent_52%),radial-gradient(ellipse_at_80%_26%,rgba(186,230,253,0.24)_0%,transparent_50%),radial-gradient(ellipse_at_24%_78%,rgba(125,211,252,0.28)_0%,transparent_54%),radial-gradient(ellipse_at_76%_76%,rgba(56,189,248,0.3)_0%,transparent_54%),radial-gradient(circle_at_50%_50%,rgba(4,8,20,0.12)_22%,rgba(4,8,20,0.74)_76%)] will-change-transform"
         />
 
         {/* Swirling Procedural Left Smoke Cloud */}
@@ -180,13 +180,13 @@ const ScrollAwakeningOverlay = React.forwardRef<ScrollAwakeningHandle>(
         {/* Dramatic Top Curved Eyelid / Shutter */}
         <div
           ref={topLidRef}
-          className="absolute inset-x-[-14vw] top-0 h-[31svh] rounded-b-[100%] border-b-2 border-[#FF3B00]/55 bg-gradient-to-b from-[#050505] via-[#070506]/96 to-[#0E0706]/88 shadow-[0_24px_65px_rgba(255,59,0,0.35)] backdrop-blur-[3px] will-change-transform"
+          className="absolute inset-x-[-14vw] top-0 h-[31svh] rounded-b-[100%] border-b-2 border-[#38BDF8]/55 bg-gradient-to-b from-[#040814] via-[#060D1F]/96 to-[#091326]/88 shadow-[0_24px_65px_rgba(56,189,248,0.3)] backdrop-blur-[3px] will-change-transform"
         />
 
         {/* Dramatic Bottom Curved Eyelid / Shutter */}
         <div
           ref={bottomLidRef}
-          className="absolute inset-x-[-14vw] bottom-0 h-[30svh] rounded-t-[100%] border-t-2 border-[#FFB800]/50 bg-gradient-to-t from-[#050505] via-[#070506]/96 to-[#0E0706]/88 shadow-[0_-24px_65px_rgba(255,184,0,0.3)] backdrop-blur-[3px] will-change-transform"
+          className="absolute inset-x-[-14vw] bottom-0 h-[30svh] rounded-t-[100%] border-t-2 border-[#7DD3FC]/50 bg-gradient-to-t from-[#040814] via-[#060D1F]/96 to-[#091326]/88 shadow-[0_-24px_65px_rgba(125,211,252,0.28)] backdrop-blur-[3px] will-change-transform"
         />
 
         {/* Subtle Dual-Gaze Catchlight Accent aligned over Aryan's eye line */}
@@ -195,8 +195,8 @@ const ScrollAwakeningOverlay = React.forwardRef<ScrollAwakeningHandle>(
           style={{ opacity: 0, left: '50%', top: '38%' }}
           className="absolute flex items-center justify-center gap-7 will-change-transform"
         >
-          <span className="h-3 w-7 rounded-full bg-[radial-gradient(circle,rgba(255,216,130,0.95)_0%,rgba(255,138,0,0.5)_45%,transparent_80%)] blur-[3px]" />
-          <span className="h-3 w-7 rounded-full bg-[radial-gradient(circle,rgba(255,216,130,0.95)_0%,rgba(255,59,0,0.5)_45%,transparent_80%)] blur-[3px]" />
+          <span className="h-3 w-7 rounded-full bg-[radial-gradient(circle,rgba(186,230,253,0.95)_0%,rgba(56,189,248,0.5)_45%,transparent_80%)] blur-[3px]" />
+          <span className="h-3 w-7 rounded-full bg-[radial-gradient(circle,rgba(186,230,253,0.95)_0%,rgba(125,211,252,0.5)_45%,transparent_80%)] blur-[3px]" />
         </div>
       </div>
     );

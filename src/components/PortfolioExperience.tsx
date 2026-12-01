@@ -41,6 +41,7 @@ import { AudioProvider } from '@/components/ui/AudioController';
 import MagneticCursor from '@/components/ui/MagneticCursor';
 import Navbar from '@/components/ui/Navbar';
 import ProjectDetailModal from '@/components/ui/ProjectDetailModal';
+import RecruiterView from '@/components/ui/RecruiterView';
 import ScrollAwakeningOverlay, {
   type ScrollAwakeningHandle,
 } from '@/components/ui/ScrollAwakeningOverlay';
@@ -66,7 +67,7 @@ export default function PortfolioExperience() {
     atProgress: 0,
   });
 
-  // Tech Universe state
+  const [viewMode, setViewMode] = useState<'3d' | 'recruiter'>('3d');
   const [techFilter, setTechFilter] = useState<'ALL' | TechCategory>('ALL');
   const [hoveredTech, setHoveredTech] = useState<Technology | null>(null);
   const [inspectingTech, setInspectingTech] = useState<Technology | null>(null);
@@ -110,6 +111,7 @@ export default function PortfolioExperience() {
 
   // Unified GSAP ScrollTrigger + native scroll coordinate engine (deduplicated per scrollY)
   useEffect(() => {
+    if (viewMode !== '3d') return;
     let lastScrollY = -1;
     const ctx = gsap.context(() => {
       const sync = (force = false) => {
@@ -181,7 +183,7 @@ export default function PortfolioExperience() {
     }, rootRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [viewMode]);
 
   const handleStepTech = useCallback(
     (delta: number) => {
@@ -267,113 +269,131 @@ export default function PortfolioExperience() {
     []
   );
 
+  const handleToggleViewMode = useCallback(() => {
+    setViewMode((prev) => (prev === '3d' ? 'recruiter' : '3d'));
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
   return (
     <AudioProvider>
-      <div ref={rootRef} className="relative min-h-screen bg-[#050505] text-white">
+      <div ref={rootRef} className="relative min-h-screen bg-[#040814] text-[#F8FAFC]">
         <div
           aria-hidden="true"
-          className="film-grain-overlay fixed inset-0 z-[60] opacity-70"
+          className="film-grain-overlay fixed inset-0 z-[60] opacity-60"
         />
 
-        <ScrollAwakeningOverlay ref={awakeningRef} />
+        {viewMode === '3d' && <ScrollAwakeningOverlay ref={awakeningRef} />}
 
         <MagneticCursor />
-        <Navbar />
+        <Navbar viewMode={viewMode} onToggleViewMode={handleToggleViewMode} />
 
-        {/* Unified Fixed Full-Screen 3D WebGL Universe */}
-        <SceneCanvas
-          sceneProgressRef={sceneProgressRef}
-          selectedProjectIndex={selectedProjectIndex}
-        >
-        <HeroFlyThroughScene sceneProgressRef={sceneProgressRef} />
+        {viewMode === '3d' ? (
+          <>
+            {/* Unified Fixed Full-Screen 3D WebGL Chronosphere */}
+            <SceneCanvas
+              sceneProgressRef={sceneProgressRef}
+              selectedProjectIndex={selectedProjectIndex}
+            >
+              <HeroFlyThroughScene sceneProgressRef={sceneProgressRef} />
 
-        <TechUniverseScene
-          sceneProgressRef={sceneProgressRef}
-          categoryFilter={techFilter}
-          selectedTechId={inspectingTech?.id ?? null}
-          onHoverTech={setHoveredTech}
-          onSelectTech={setInspectingTech}
+              <TechUniverseScene
+                sceneProgressRef={sceneProgressRef}
+                categoryFilter={techFilter}
+                selectedTechId={inspectingTech?.id ?? null}
+                onHoverTech={setHoveredTech}
+                onSelectTech={setInspectingTech}
+              />
+
+              <GoldenClockScene
+                sceneProgressRef={sceneProgressRef}
+                milestones={MILESTONES}
+                allFilteredMilestones={filteredMilestones}
+                selectedArcIndex={selectedArcIndex}
+                focusedEpochIndex={effectiveEpoch}
+                selectedMilestoneId={focusedMilestone.id}
+                onSelectEpoch={(idx) => handleSelectEpoch(idx)}
+                onSelectMilestone={setVerifyingMilestone}
+              />
+
+              <CinemaWallScene
+                sceneProgressRef={sceneProgressRef}
+                selectedIndex={selectedProjectIndex}
+                onSelectProject={(idx) => handleFocusProject(idx, true)}
+              />
+
+              <PortraitSpotlightScene sceneProgressRef={sceneProgressRef} />
+
+              <ContactCommandScene
+                sceneProgressRef={sceneProgressRef}
+                onSelectChannel={handleContactChannel}
+              />
+            </SceneCanvas>
+
+            {/* Scrollable Spatial Section Overlays */}
+            <main id="universe-main" className="pointer-events-none relative z-20">
+              <HeroSection />
+
+              <TechUniverseSection
+                categoryFilter={techFilter}
+                onChangeFilter={setTechFilter}
+                hoveredTech={hoveredTech}
+                selectedTech={inspectingTech}
+                onSelectTech={setInspectingTech}
+              />
+
+              <JourneyTimelineSection
+                activeFilter={timelineFilter}
+                onChangeFilter={handleChangeTimelineFilter}
+                filteredMilestones={filteredMilestones}
+                focusedMilestone={focusedMilestone}
+                effectiveEpoch={effectiveEpoch}
+                selectedArcIndex={selectedArcIndex}
+                onSelectEpoch={handleSelectEpoch}
+                onSelectMilestone={setVerifyingMilestone}
+                onStepRecord={handleStepRecord}
+              />
+
+              <ProjectsWallSection
+                selectedIndex={selectedProjectIndex}
+                selectedProject={selectedProject}
+                onSelectIndex={(idx) => handleFocusProject(idx, false)}
+                onOpenModal={() => setProjectDossierOpen(true)}
+              />
+
+              <PortraitSpotlightSection />
+
+              <ContactCommandSection />
+            </main>
+          </>
+        ) : (
+          <RecruiterView
+            onSwitchTo3D={handleToggleViewMode}
+            onSelectProject={(idx) => handleFocusProject(idx, true)}
+            onSelectTech={setInspectingTech}
+            onSelectMilestone={setVerifyingMilestone}
+          />
+        )}
+
+        {/* Accessible Drawers & Modals */}
+        <TechInspectDrawer
+          tech={inspectingTech}
+          onClose={() => setInspectingTech(null)}
+          onStep={handleStepTech}
         />
 
-        <GoldenClockScene
-          sceneProgressRef={sceneProgressRef}
-          milestones={MILESTONES}
-          allFilteredMilestones={filteredMilestones}
-          selectedArcIndex={selectedArcIndex}
-          focusedEpochIndex={effectiveEpoch}
-          selectedMilestoneId={focusedMilestone.id}
-          onSelectEpoch={(idx) => handleSelectEpoch(idx)}
-          onSelectMilestone={setVerifyingMilestone}
+        <ProjectDetailModal
+          project={projectDossierOpen ? selectedProject : null}
+          totalCount={PROJECTS.length}
+          onClose={() => setProjectDossierOpen(false)}
+          onStep={handleStepProject}
         />
 
-        <CinemaWallScene
-          sceneProgressRef={sceneProgressRef}
-          selectedIndex={selectedProjectIndex}
-          onSelectProject={(idx) => handleFocusProject(idx, true)}
+        <CertificateVerifyModal
+          milestone={verifyingMilestone}
+          onClose={() => setVerifyingMilestone(null)}
         />
-
-        <PortraitSpotlightScene sceneProgressRef={sceneProgressRef} />
-
-        <ContactCommandScene
-          sceneProgressRef={sceneProgressRef}
-          onSelectChannel={handleContactChannel}
-        />
-      </SceneCanvas>
-
-      {/* Scrollable Spatial Section Overlays */}
-      <main id="universe-main" className="pointer-events-none relative z-20">
-        <HeroSection />
-
-        <TechUniverseSection
-          categoryFilter={techFilter}
-          onChangeFilter={setTechFilter}
-          hoveredTech={hoveredTech}
-          selectedTech={inspectingTech}
-          onSelectTech={setInspectingTech}
-        />
-
-        <JourneyTimelineSection
-          activeFilter={timelineFilter}
-          onChangeFilter={handleChangeTimelineFilter}
-          filteredMilestones={filteredMilestones}
-          focusedMilestone={focusedMilestone}
-          effectiveEpoch={effectiveEpoch}
-          selectedArcIndex={selectedArcIndex}
-          onSelectEpoch={handleSelectEpoch}
-          onSelectMilestone={setVerifyingMilestone}
-          onStepRecord={handleStepRecord}
-        />
-
-        <ProjectsWallSection
-          selectedIndex={selectedProjectIndex}
-          selectedProject={selectedProject}
-          onSelectIndex={(idx) => handleFocusProject(idx, false)}
-          onOpenModal={() => setProjectDossierOpen(true)}
-        />
-
-        <PortraitSpotlightSection />
-
-        <ContactCommandSection />
-      </main>
-
-      {/* Accessible Drawers & Modals */}
-      <TechInspectDrawer
-        tech={inspectingTech}
-        onClose={() => setInspectingTech(null)}
-        onStep={handleStepTech}
-      />
-
-      <ProjectDetailModal
-        project={projectDossierOpen ? selectedProject : null}
-        totalCount={PROJECTS.length}
-        onClose={() => setProjectDossierOpen(false)}
-        onStep={handleStepProject}
-      />
-
-      <CertificateVerifyModal
-        milestone={verifyingMilestone}
-        onClose={() => setVerifyingMilestone(null)}
-      />
       </div>
     </AudioProvider>
   );

@@ -7,6 +7,8 @@ export interface PerformanceSettings {
   particleMultiplier: number;
   dpr: [number, number];
   multisampling: number;
+  enableReflector: boolean;
+  enablePostprocessing: boolean;
 }
 
 const TIER_PRESETS: Record<PerformanceTier, PerformanceSettings> = {
@@ -14,25 +16,31 @@ const TIER_PRESETS: Record<PerformanceTier, PerformanceSettings> = {
     tier: 'high',
     reflectorResolution: 512,
     reflectorBlur: [160, 50],
-    particleMultiplier: 1.0,
+    particleMultiplier: 0.72,
     dpr: [1, 1.5],
     multisampling: 0,
+    enableReflector: true,
+    enablePostprocessing: true,
   },
   medium: {
     tier: 'medium',
     reflectorResolution: 256,
-    reflectorBlur: [160, 50],
-    particleMultiplier: 0.6,
+    reflectorBlur: [120, 40],
+    particleMultiplier: 0.45,
     dpr: [1, 1.25],
     multisampling: 0,
+    enableReflector: true,
+    enablePostprocessing: false,
   },
   low: {
     tier: 'low',
-    reflectorResolution: 256,
-    reflectorBlur: [120, 40],
-    particleMultiplier: 0.35,
-    dpr: [1, 1.25],
+    reflectorResolution: 0,
+    reflectorBlur: [0, 0],
+    particleMultiplier: 0.28,
+    dpr: [1, 1],
     multisampling: 0,
+    enableReflector: false,
+    enablePostprocessing: false,
   },
 };
 
@@ -45,16 +53,20 @@ export function stepDownPerformanceTier(tier: PerformanceTier): PerformanceTier 
   return 'low';
 }
 
-let cachedDetectedTier: PerformanceTier | null = null;
+let cachedGpuRenderer: string | null = null;
 
 function probeWebGLRenderer(): string {
   if (typeof document === 'undefined') return '';
+  if (cachedGpuRenderer !== null) return cachedGpuRenderer;
   try {
     const canvas = document.createElement('canvas');
     const gl =
       (canvas.getContext('webgl2') as WebGL2RenderingContext | null) ||
       (canvas.getContext('webgl') as WebGLRenderingContext | null);
-    if (!gl) return '';
+    if (!gl) {
+      cachedGpuRenderer = '';
+      return '';
+    }
 
     let renderer = '';
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
@@ -63,28 +75,29 @@ function probeWebGLRenderer(): string {
     }
     const lose = gl.getExtension('WEBGL_lose_context');
     if (lose) lose.loseContext();
+    cachedGpuRenderer = renderer;
     return renderer;
   } catch {
+    cachedGpuRenderer = '';
     return '';
   }
 }
 
 /**
- * Automatic client-side device capability detector:
- * - Only assigns 'high' to confirmed dedicated GPUs / Apple M-series desktop
- * - Keeps integrated laptop graphics (Intel Core i3/UHD/Iris, Ryzen 5 Radeon Graphics)
- *   safely on 'medium' (256 reflector, DPR 1.25) or 'low' so WebGL never stalls
+ * Integrated Intel GPU-safe client capability detector:
+ * - Capped max DPR at [1, 1.5] across all devices
+ * - Keeps Bloom / EffectComposer enabled only on confirmed dedicated GPUs ('high')
+ * - Integrated Intel/AMD laptops default cleanly to 'medium' (256 reflector, zero post-processing)
+ * - Weak hardware / mobile / reduced-motion -> 'low' (zero reflector pass, DPR=1)
  */
 export function detectPerformanceTier(): PerformanceSettings {
   if (typeof window === 'undefined') {
     return TIER_PRESETS.medium;
   }
 
-  if (cachedDetectedTier) {
-    return TIER_PRESETS[cachedDetectedTier];
-  }
-
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  const isTouchDevice = hasCoarsePointer || navigator.maxTouchPoints > 0;
   const cores = navigator.hardwareConcurrency ?? 4;
   const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
   const width = window.innerWidth;
@@ -118,14 +131,21 @@ export function detectPerformanceTier(): PerformanceSettings {
 
   let tier: PerformanceTier = 'medium';
 
-  if (prefersReduced || isSoftwareGpu || cores <= 4 || mem <= 4 || width < 768) {
+  if (
+    prefersReduced ||
+    isSoftwareGpu ||
+    width < 768 ||
+    (isTouchDevice && width < 1024) ||
+    cores <= 4 ||
+    mem <= 4 ||
+    (isIntegratedGpu && cores <= 6)
+  ) {
     tier = 'low';
-  } else if (isDedicatedGpu && !isIntegratedGpu && width >= 1024 && mem >= 8) {
+  } else if (isDedicatedGpu && !isIntegratedGpu && !isTouchDevice && width >= 1024 && mem >= 8) {
     tier = 'high';
   } else {
     tier = 'medium';
   }
 
-  cachedDetectedTier = tier;
   return TIER_PRESETS[tier];
 }

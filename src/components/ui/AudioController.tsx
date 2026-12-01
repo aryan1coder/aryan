@@ -194,10 +194,10 @@ export default function AudioController() {
       aria-label={active ? 'Mute ambient audio' : 'Unmute ambient audio'}
       aria-pressed={active}
       title={active ? 'SOUND ON — Click to mute' : 'SOUND OFF — Click to play'}
-      className={`group inline-flex h-8 items-center gap-2 rounded-full border px-2.5 font-mono text-[10px] tracking-[0.08em] transition-all sm:px-3 ${
+      className={`group inline-flex h-8 items-center gap-2 rounded-full px-2.5 font-mono text-[10px] tracking-[0.08em] transition-all duration-300 hover:scale-105 sm:px-3 ${
         active
-          ? 'border-[#FF8A00]/60 bg-[#FF3B00]/16 text-white shadow-[0_0_16px_rgba(255,138,0,0.22)]'
-          : 'border-white/12 bg-[#0B0B0F] text-[#9A9A9A] hover:border-white/30 hover:text-white'
+          ? 'liquid-sphere-active text-[#F8FAFC]'
+          : 'liquid-sphere-orb text-[#CBD5E1] hover:border-[#7DD3FC]/70 hover:text-[#F8FAFC]'
       }`}
     >
       {/* 3-bar animated audio equalizer wave */}
@@ -205,22 +205,22 @@ export default function AudioController() {
         <span
           className={`w-[2px] rounded-full transition-all ${
             active
-              ? 'h-3 animate-[eqBar_0.85s_ease-in-out_infinite] bg-[#FFB800]'
-              : 'h-1 bg-[#66666E]'
+              ? 'h-3 animate-[eqBar_0.85s_ease-in-out_infinite] bg-[#BAE6FD]'
+              : 'h-1 bg-[#64748B]'
           }`}
         />
         <span
           className={`w-[2px] rounded-full transition-all ${
             active
-              ? 'h-3 animate-[eqBar_0.65s_ease-in-out_0.15s_infinite] bg-[#FF3B00]'
-              : 'h-1.5 bg-[#66666E]'
+              ? 'h-3 animate-[eqBar_0.65s_ease-in-out_0.15s_infinite] bg-[#38BDF8]'
+              : 'h-1.5 bg-[#64748B]'
           }`}
         />
         <span
           className={`w-[2px] rounded-full transition-all ${
             active
-              ? 'h-3 animate-[eqBar_0.95s_ease-in-out_0.3s_infinite] bg-[#FFB800]'
-              : 'h-1 bg-[#66666E]'
+              ? 'h-3 animate-[eqBar_0.95s_ease-in-out_0.3s_infinite] bg-[#7DD3FC]'
+              : 'h-1 bg-[#64748B]'
           }`}
         />
       </span>

@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { ArrowUpRight, Layers, Menu, Sparkles, X } from 'lucide-react';
 import {
   ALL_SECTION_IDS,
   CONTACT_INFO,
-  NAV_SECTIONS,
   PROFILE,
 } from '@/data/portfolio';
 import { scrollToSection } from '@/hooks/useSmoothScroll';
@@ -13,22 +13,38 @@ import LogoMark from '@/components/shared/LogoMark';
 import AudioController from '@/components/ui/AudioController';
 import type { NavSection } from '@/types';
 
-const DRAWER_LINKS: { id: NavSection['id']; num: string; label: string }[] = [
-  { id: 'hero', num: '01', label: 'GENESIS' },
-  { id: 'universe', num: '02', label: 'TECH UNIVERSE' },
-  { id: 'timeline', num: '03', label: 'TIMELINE CLOCK' },
-  { id: 'projects', num: '04', label: 'WORK GALLERY' },
-  { id: 'about', num: '05', label: 'MANIFESTO' },
-  { id: 'contact', num: '06', label: 'COMMAND DECK' },
+const PRIMARY_NAV_LINKS: { id: NavSection['id']; num: string; label: string }[] = [
+  { id: 'hero', num: '01', label: 'Home' },
+  { id: 'about', num: '02', label: 'About' },
+  { id: 'universe', num: '03', label: 'Tech' },
+  { id: 'timeline', num: '04', label: 'Timeline' },
+  { id: 'projects', num: '05', label: 'Projects' },
+  { id: 'contact', num: '06', label: 'Contact' },
 ];
 
+interface NavbarProps {
+  viewMode: '3d' | 'recruiter';
+  onToggleViewMode: () => void;
+}
+
 /**
- * Minimal fixed dark smoked-glass HUD matching Reference 1 & Reference 2 chrome.
+ * Floating Liquid-Glass Sphere / Morphing Orb Navigation System ("Liquid Sphere Nav"):
+ * - Top-left levitating brand orb ("ARYAN | FULL-STACK & AI BUILDER")
+ * - Top-center translucent liquid-glass membrane holding section droplets with a spring-animated
+ *   active diamond-blue droplet indicator (`layoutId="liquid-nav-active-orb"`)
+ * - Top-right compact liquid orb cluster (Classic / Recruiter View, GitHub, LinkedIn, Sound toggle)
+ * - Responsive mobile orb menu expanding into floating translucent liquid droplets on tap
  */
-export default function Navbar() {
+export default function Navbar({ viewMode, onToggleViewMode }: NavbarProps) {
   const [activeId, setActiveId] = useState<NavSection['id']>('hero');
   const [mobileOpen, setMobileOpen] = useState(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
+
+  // Subtle GPU-composited cursor-tilt parallax across top orb strip (zero React re-renders)
+  const rawTiltX = useMotionValue(0);
+  const rawTiltY = useMotionValue(0);
+  const shiftX = useSpring(rawTiltX, { stiffness: 140, damping: 18, mass: 0.4 });
+  const shiftY = useSpring(rawTiltY, { stiffness: 140, damping: 18, mass: 0.4 });
 
   useEffect(() => {
     let lastActive: NavSection['id'] = 'hero';
@@ -43,9 +59,11 @@ export default function Navbar() {
 
       const viewportMid = window.scrollY + window.innerHeight * 0.42;
       let current: NavSection['id'] = 'hero';
+      let bestTop = -Infinity;
       for (const id of ALL_SECTION_IDS) {
         const el = document.getElementById(id);
-        if (el && el.offsetTop <= viewportMid) {
+        if (el && el.offsetTop <= viewportMid && el.offsetTop > bestTop) {
+          bestTop = el.offsetTop;
           current = id;
         }
       }
@@ -63,7 +81,7 @@ export default function Navbar() {
       window.removeEventListener('scroll', updateScroll);
       window.removeEventListener('resize', updateScroll);
     };
-  }, []);
+  }, [viewMode]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -76,6 +94,19 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [mobileOpen]);
 
+  const handleHeaderPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    rawTiltX.set(nx * 8);
+    rawTiltY.set(ny * 4);
+  };
+
+  const handleHeaderPointerLeave = () => {
+    rawTiltX.set(0);
+    rawTiltY.set(0);
+  };
+
   const navigate = (id: NavSection['id']) => {
     setMobileOpen(false);
     scrollToSection(id);
@@ -83,43 +114,46 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6 lg:px-8">
-        <nav
+      <header
+        onPointerMove={handleHeaderPointerMove}
+        onPointerLeave={handleHeaderPointerLeave}
+        className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-5 lg:px-8"
+      >
+        <motion.nav
           aria-label="Primary navigation"
-          className="glass-pill pointer-events-auto relative mx-auto flex h-13 max-w-[1380px] items-center justify-between overflow-hidden rounded-full px-4 sm:h-14 sm:px-6"
+          style={{ x: shiftX, y: shiftY }}
+          className="mx-auto flex max-w-[1400px] items-center justify-between gap-2.5"
         >
-          {/* Thin progress indicator (direct DOM update, zero React re-renders) */}
-          <div
-            ref={progressBarRef}
-            aria-hidden="true"
-            className="absolute bottom-0 left-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#FF3B00] to-[#FFB800]"
-            style={{ width: '0%' }}
-          />
-
-          {/* Left Monogram + Role matching Ref 1 & Ref 2 */}
-          <div className="flex min-w-0 items-center gap-3.5">
+          {/* Top-Left Levitating Liquid-Glass Brand Orb */}
+          <div className="liquid-levitate-a pointer-events-auto">
             <button
               type="button"
               data-magnetic
               onClick={() => navigate('hero')}
-              className="group flex shrink-0 items-center gap-2.5 text-left"
+              className="liquid-orb-shell liquid-blob-morph group flex h-11 items-center gap-2.5 rounded-full px-4 text-left transition-transform duration-300 hover:scale-[1.04] sm:h-12 sm:px-5"
             >
-              <span className="font-anton-display text-lg tracking-[0.08em] text-white transition-colors group-hover:text-[#FF8A00]">
+              <span className="font-anton-display text-base tracking-[0.09em] text-[#F8FAFC] transition-colors group-hover:text-[#00d4ff] sm:text-lg">
                 {PROFILE.monogram}
               </span>
+              <span aria-hidden="true" className="hidden h-3.5 w-[1px] bg-[#38BDF8]/35 xl:block" />
+              <span className="hidden whitespace-nowrap font-mono text-[10px] tracking-[0.14em] text-[#CBD5E1] transition-colors group-hover:text-[#F8FAFC] xl:inline">
+                {PROFILE.heroTopRole}
+              </span>
             </button>
-
-            <span aria-hidden="true" className="hidden h-4 w-[1px] bg-white/15 md:block" />
-
-            <span className="hidden whitespace-nowrap font-mono text-[10px] tracking-[0.2em] text-[#9A9A9A] md:inline">
-              {PROFILE.heroTopRole}
-            </span>
           </div>
 
-          {/* Center-Right Section Anchors + Social Icons */}
-          <div className="flex items-center gap-1 sm:gap-2">
-            <div className="hidden items-center gap-0.5 lg:flex">
-              {NAV_SECTIONS.map((sec) => {
+          {/* Top-Center Floating Liquid-Glass Droplets Cluster (Desktop) */}
+          <div className="liquid-levitate-b pointer-events-auto hidden lg:block">
+            <div className="liquid-orb-shell liquid-blob-morph relative flex h-12 items-center gap-1 overflow-hidden rounded-full px-2">
+              {/* Subtle Diamond-Blue Liquid Progress Crest */}
+              <div
+                ref={progressBarRef}
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 h-[1.5px] bg-gradient-to-r from-[#38BDF8]/30 via-[#00d4ff] to-[#BAE6FD]"
+                style={{ width: '0%' }}
+              />
+
+              {PRIMARY_NAV_LINKS.map((sec) => {
                 const isActive = activeId === sec.id;
                 return (
                   <button
@@ -128,102 +162,158 @@ export default function Navbar() {
                     data-magnetic
                     onClick={() => navigate(sec.id)}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`rounded-full px-3 py-1.5 font-mono text-[10.5px] tracking-[0.18em] transition-colors ${
+                    className={`relative rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.08em] transition-all duration-300 hover:scale-105 ${
                       isActive
-                        ? 'bg-[#FF3B00]/18 text-white ring-1 ring-[#FF3B00]/55'
-                        : 'text-[#9A9A9A] hover:text-white'
+                        ? 'text-[#F8FAFC]'
+                        : 'text-[#CBD5E1] hover:bg-[#38BDF8]/12 hover:text-[#F8FAFC] hover:shadow-[0_0_16px_rgba(56,189,248,0.28)]'
                     }`}
                   >
-                    {sec.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="liquid-nav-active-orb"
+                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                        aria-hidden="true"
+                        className="liquid-sphere-active absolute inset-0 -z-10 rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{sec.label}</span>
                   </button>
                 );
               })}
             </div>
-
-            <span aria-hidden="true" className="mx-1 hidden h-4 w-[1px] bg-white/15 lg:block" />
-
-            <a
-              href={CONTACT_INFO.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Aryan Saxena on GitHub"
-              data-magnetic
-              className="hidden h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#0B0B0F] transition-colors hover:border-[#FF8A00]/60 sm:inline-flex"
-            >
-              <LogoMark src="/logos/github.svg" alt="GitHub" needsLightTreatment className="h-3.5 w-3.5" />
-            </a>
-
-            <a
-              href={CONTACT_INFO.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Aryan Saxena on LinkedIn"
-              data-magnetic
-              className="hidden h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#0B0B0F] transition-colors hover:border-[#38BDF8]/60 sm:inline-flex"
-            >
-              <LogoMark src="/logos/linkedin.svg" alt="LinkedIn" className="h-3.5 w-3.5" />
-            </a>
-
-            <AudioController />
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((p) => !p)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#0B0B0F] text-white transition-colors hover:border-[#FF3B00] lg:hidden"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
           </div>
-        </nav>
+
+          {/* Top-Right Levitating Liquid Orb Cluster: Recruiter View + Social Orbs + Sound + Mobile Sphere */}
+          <div className="liquid-levitate-c pointer-events-auto">
+            <div className="liquid-orb-shell liquid-blob-morph flex h-11 items-center gap-1.5 rounded-full px-2 sm:h-12 sm:px-2.5">
+              <button
+                type="button"
+                data-magnetic
+                onClick={onToggleViewMode}
+                aria-pressed={viewMode === 'recruiter'}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[10px] font-semibold tracking-[0.06em] transition-all duration-300 hover:scale-105 sm:px-3 ${
+                  viewMode === 'recruiter'
+                    ? 'liquid-sphere-active text-[#F8FAFC]'
+                    : 'liquid-sphere-orb text-[#BAE6FD] hover:border-[#7DD3FC]/75 hover:text-[#F8FAFC]'
+                }`}
+              >
+                {viewMode === 'recruiter' ? (
+                  <>
+                    <Sparkles className="h-3 w-3 shrink-0 text-[#00d4ff]" />
+                    <span>3D View</span>
+                  </>
+                ) : (
+                  <>
+                    <Layers className="h-3 w-3 shrink-0 text-[#38BDF8]" />
+                    <span className="hidden sm:inline">Classic / Recruiter View</span>
+                    <span className="sm:hidden">Recruiter View</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={CONTACT_INFO.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Aryan Saxena on GitHub"
+                data-magnetic
+                className="liquid-sphere-orb hidden h-8 w-8 items-center justify-center rounded-full transition-all duration-300 hover:scale-110 hover:border-[#00d4ff] sm:inline-flex"
+              >
+                <LogoMark
+                  src="/logos/github.svg"
+                  alt="GitHub"
+                  needsLightTreatment
+                  className="h-3.5 w-3.5"
+                />
+              </a>
+
+              <a
+                href={CONTACT_INFO.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Aryan Saxena on LinkedIn"
+                data-magnetic
+                className="liquid-sphere-orb hidden h-8 w-8 items-center justify-center rounded-full transition-all duration-300 hover:scale-110 hover:border-[#00d4ff] sm:inline-flex"
+              >
+                <LogoMark src="/logos/linkedin.svg" alt="LinkedIn" className="h-3.5 w-3.5" />
+              </a>
+
+              <AudioController />
+
+              {/* Mobile Floating Liquid Sphere Menu Orb */}
+              <button
+                type="button"
+                onClick={() => setMobileOpen((p) => !p)}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-nav-drawer"
+                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-[#F8FAFC] transition-all duration-300 hover:scale-110 lg:hidden ${
+                  mobileOpen ? 'liquid-sphere-active' : 'liquid-sphere-orb'
+                }`}
+              >
+                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+        </motion.nav>
       </header>
 
-      {/* Mobile Glass Navigation Drawer */}
+      {/* Mobile Radial / Floating Liquid Droplet Navigation Overlay */}
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
           role="dialog"
           aria-modal="true"
-          aria-label="Mobile navigation menu"
-          className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#050505]/95 px-5 pb-8 pt-24 backdrop-blur-2xl lg:hidden"
+          aria-label="Mobile liquid sphere navigation menu"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#040814]/88 px-5 pb-8 pt-24 backdrop-blur-2xl lg:hidden"
         >
-          <div className="space-y-2.5">
-            <p className="mb-3 font-mono text-[10px] tracking-[0.24em] text-[#9A9A9A]">
+          <div onClick={(e) => e.stopPropagation()} className="mx-auto w-full max-w-md space-y-3">
+            <p className="mb-3 text-center font-mono text-[10px] tracking-[0.22em] text-[#7DD3FC]">
               {PROFILE.heroTopRole} · {PROFILE.location.toUpperCase()}
             </p>
-            {DRAWER_LINKS.map((sec) => {
-              const isActive = activeId === sec.id;
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => navigate(sec.id)}
-                  className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition-colors ${
-                    isActive
-                      ? 'border-[#FF3B00]/55 bg-[#0B0B0F] text-white'
-                      : 'border-white/10 bg-[#0B0B0F]/75 text-[#9A9A9A] hover:border-white/25 hover:text-white'
-                  }`}
-                >
-                  <span className="flex items-center gap-3.5">
-                    <span className="font-mono text-[11px] text-[#FFB800]">{sec.num}</span>
-                    <span className="font-sans text-base font-semibold tracking-wide text-white">
-                      {sec.label}
+            <div className="grid grid-cols-2 gap-3">
+              {PRIMARY_NAV_LINKS.map((sec, idx) => {
+                const isActive = activeId === sec.id;
+                return (
+                  <motion.button
+                    key={sec.id}
+                    type="button"
+                    initial={{ opacity: 0, scale: 0.78, y: -12 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{
+                      delay: idx * 0.04,
+                      type: 'spring',
+                      stiffness: 320,
+                      damping: 22,
+                    }}
+                    onClick={() => navigate(sec.id)}
+                    className={`flex items-center justify-between rounded-full px-4 py-3.5 text-left transition-transform duration-300 hover:scale-[1.03] ${
+                      isActive ? 'liquid-sphere-active' : 'liquid-orb-shell'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="font-mono text-[10px] text-[#7DD3FC]">{sec.num}</span>
+                      <span className="font-sans text-sm font-semibold tracking-wide text-[#F8FAFC]">
+                        {sec.label}
+                      </span>
                     </span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-[#FF3B00]" />
-                </button>
-              );
-            })}
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#00d4ff]" />
+                  </motion.button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="liquid-orb-shell mx-auto mt-6 flex w-full max-w-md items-center justify-between rounded-full px-5 py-3.5"
+          >
             <div>
-              <p className="font-mono text-[10px] tracking-[0.2em] text-[#9A9A9A]">
+              <p className="font-mono text-[9.5px] tracking-[0.18em] text-[#CBD5E1]">
                 {PROFILE.brandName.toUpperCase()}
               </p>
-              <p className="mt-1 font-sans text-sm font-medium text-[#FFB800]">
+              <p className="mt-0.5 font-sans text-xs font-medium text-[#7DD3FC]">
                 {PROFILE.statement}
               </p>
             </div>
@@ -233,7 +323,7 @@ export default function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#0B0B0F]"
+                className="liquid-sphere-orb flex h-9 w-9 items-center justify-center rounded-full"
               >
                 <LogoMark src="/logos/github.svg" alt="" needsLightTreatment className="h-4 w-4" />
               </a>
@@ -242,7 +332,7 @@ export default function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#0B0B0F]"
+                className="liquid-sphere-orb flex h-9 w-9 items-center justify-center rounded-full"
               >
                 <LogoMark src="/logos/linkedin.svg" alt="" className="h-4 w-4" />
               </a>

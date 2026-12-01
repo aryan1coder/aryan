@@ -51,34 +51,34 @@ export default function HeroFlyThroughScene({
   );
   const fieryTex = useMemo(() => createFieryDisplayTexture(), []);
 
-  // Selective bloom on front face + dark brushed bronze beveled extrusion sides
+  // Selective bloom on crystalline chronolith front face + dark brushed titanium navy sides
   const faceMaterial = useMemo(() => {
     return new THREE.MeshStandardMaterial({
       map: fieryTex,
       emissiveMap: fieryTex,
-      emissive: new THREE.Color('#FF4B0A'),
-      emissiveIntensity: 1.45,
-      roughness: 0.28,
-      metalness: 0.2,
+      emissive: new THREE.Color('#38BDF8'),
+      emissiveIntensity: 1.35,
+      roughness: 0.24,
+      metalness: 0.28,
       toneMapped: false,
     });
   }, [fieryTex]);
 
   const sideMaterial = useMemo(() => {
     return new THREE.MeshStandardMaterial({
-      color: '#1C0903',
-      metalness: 0.85,
-      roughness: 0.25,
-      emissive: '#FF3B00',
+      color: '#060D1F',
+      metalness: 0.88,
+      roughness: 0.22,
+      emissive: '#0284C7',
       emissiveIntensity: 0.45,
     });
   }, []);
 
   const silhouetteMaterial = useMemo(() => {
     return createPortraitStageMaterial(getTransparentFallbackTexture(), {
-      rimColor: '#FF3B00',
-      goldColor: '#FF8A00',
-      rimStrength: 0.52,
+      rimColor: '#38BDF8',
+      goldColor: '#BAE6FD',
+      rimStrength: 0.5,
       fadeStart: 0.0,
       fadeEnd: 0.0,
       radialEdgeFade: 0.0,
@@ -90,14 +90,14 @@ export default function HeroFlyThroughScene({
     () =>
       createSmokeBackdropMaterial({
         intensity: 0.56,
-        colorHot: '#FF3B00',
-        colorDeep: '#480E00',
-        colorGold: '#FF8A00',
+        colorHot: '#38BDF8',
+        colorDeep: '#061530',
+        colorGold: '#7DD3FC',
       }),
     []
   );
 
-  const auraMat = useMemo(() => createRadialGlowMaterial('#FF3B00', 0.52), []);
+  const auraMat = useMemo(() => createRadialGlowMaterial('#38BDF8', 0.48), []);
 
   useEffect(() => {
     return () => {
@@ -179,10 +179,10 @@ export default function HeroFlyThroughScene({
 
   return (
     <group ref={chamberRef} position={[0, CHAMBER_Y.hero, 0]}>
-      {/* Fiery backlit storm lighting matching Reference 1 */}
-      <pointLight position={[0, 1.8, -2.5]} color="#FF3B00" intensity={18} distance={22} />
-      <pointLight position={[-3.5, 0.5, 1.5]} color="#FF8A00" intensity={7} distance={16} />
-      <pointLight position={[3.5, 0.5, 1.5]} color="#FFB800" intensity={6} distance={16} />
+      {/* Chronosphere backlit deep-space storm lighting */}
+      <pointLight position={[0, 1.8, -2.5]} color="#38BDF8" intensity={17} distance={22} />
+      <pointLight position={[-3.5, 0.5, 1.5]} color="#7DD3FC" intensity={7} distance={16} />
+      <pointLight position={[3.5, 0.5, 1.5]} color="#BAE6FD" intensity={6} distance={16} />
 
       {/* Volumetric fiery atmosphere & radiant crimson backdrop halo */}
       <mesh ref={smokeMeshRef} position={[0, 0.4, -3.4]} material={smokeMaterial}>
@@ -218,19 +218,19 @@ export default function HeroFlyThroughScene({
         spreadZ={5.5}
         speed={0.28}
         size={0.015}
-        color="#FF8A00"
-        hdrMultiplier={2.0}
+        color="#7DD3FC"
+        hdrMultiplier={1.8}
         floorY={-1.92}
         activeRef={isActiveRef}
       />
 
       <ChamberFloor
         y={-1.98}
-        ringColor="#FF3B00"
-        secondaryRingColor="#FF8A00"
-        glowColor="#FF3B00"
-        glowOpacity={0.62}
-        ringOpacity={0.24}
+        ringColor="#38BDF8"
+        secondaryRingColor="#BAE6FD"
+        glowColor="#38BDF8"
+        glowOpacity={0.58}
+        ringOpacity={0.26}
       />
     </group>
   );

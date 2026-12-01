@@ -21,19 +21,21 @@ interface LiquidGlassFloorProps {
   sceneProgressRef: React.MutableRefObject<SceneProgress>;
   resolution?: number;
   blur?: [number, number];
+  enableReflector?: boolean;
   reducedMotion?: boolean;
 }
 
 /**
  * Shared Liquid Glass Floor across all 3D chambers:
- * - Staggers MeshReflectorMaterial mount (~600ms after initial frame) so startup never freezes
- * - Uses safe tier resolution (256 low/medium, 512 high) and light blur [160, 50]
- * - Animated GLSL liquid-glass surface ripple & #FF3B00 / #FFB800 Fresnel sheen (renderOrder=1)
+ * - On 'low' tier (enableReflector=false): skips MeshReflectorMaterial completely and renders
+ *   a fast smoked dark liquid-glass floor (#06070a) with subtle Fresnel orange-gold rim highlight.
+ * - On 'medium'/'high' tiers: staggers MeshReflectorMaterial mount (~750ms after initial frame).
  */
 export default function LiquidGlassFloor({
   sceneProgressRef,
   resolution = 256,
   blur = [160, 50],
+  enableReflector = true,
   reducedMotion = false,
 }: LiquidGlassFloorProps) {
   const groupRef = useRef<THREE.Group>(null);
@@ -100,30 +102,30 @@ export default function LiquidGlassFloor({
 
   return (
     <group ref={groupRef} position={[0, CHAMBER_FLOORS[0].floorY, 0]}>
-      {/* Base Mirror Reflector Layer (staggered 600ms after load for instant startup) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={0} receiveShadow>
+      {/* Base Mirror Reflector Layer (disabled on low tier for zero extra render passes) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
         <circleGeometry args={[32, 48]} />
-        {reflectorReady ? (
+        {enableReflector && reflectorReady ? (
           <MeshReflectorMaterial
             ref={reflectorMatRef}
             blur={blur}
             resolution={resolution}
             mixBlur={1.0}
-            mixStrength={1.9}
+            mixStrength={1.8}
             roughness={0.16}
             depthScale={1.15}
             minDepthThreshold={0.35}
             maxDepthThreshold={1.4}
-            mirror={0.65}
-            color="#06070a"
+            mirror={0.62}
+            color="#071021"
             metalness={0.82}
           />
         ) : (
-          <meshStandardMaterial color="#06070a" metalness={0.82} roughness={0.16} />
+          <meshStandardMaterial color="#071021" metalness={0.82} roughness={0.18} />
         )}
       </mesh>
 
-      {/* Animated Liquid-Glass Surface Ripple & #FF3B00 / #FFB800 Fresnel Sheen (renderOrder=1) */}
+      {/* Animated Liquid-Glass Surface Ripple & #38BDF8 / #BAE6FD Fresnel Sheen (renderOrder=1) */}
       <mesh
         ref={rippleMeshRef}
         rotation={[-Math.PI / 2, 0, 0]}

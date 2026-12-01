@@ -118,29 +118,30 @@ export default function ContactCommandSection() {
       <div className="pointer-events-none relative z-20 mx-auto flex min-h-[115svh] max-w-[1440px] flex-col justify-between px-4 pb-6 pt-24 sm:px-8">
         {/* Asymmetric layout: left title + open space for 3D deck & side pose + right form */}
         <div className="my-auto grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* Left + Center: subtle title + open space for 3D floating glass deck & silhouette */}
+          {/* Left + Center: high-contrast navy glass header + open space for 3D floating deck & side pose */}
           <div className="self-start lg:col-span-8">
-            <p className="font-mono text-xs tracking-[0.08em] text-[#FFB800]">
-              FLOATING
-              <span className="block text-white">CONTACT COMMAND</span>
-              <span className="block text-white">DECK</span>
-            </p>
-            <div className="mt-2 h-[2px] w-10 bg-[#FF3B00]" />
+            <div className="inline-block rounded-2xl border border-[#38BDF8]/25 bg-[rgba(6,13,31,0.88)] px-5 py-3.5 shadow-[0_18px_45px_rgba(2,8,24,0.85)] backdrop-blur-xl">
+              <p className="font-mono text-xs tracking-[0.08em] text-[#7DD3FC]">
+                FLOATING
+                <span className="block text-[#F8FAFC]">CONTACT COMMAND DECK</span>
+              </p>
+              <div className="mt-2 h-[2px] w-10 bg-[#38BDF8]" />
+            </div>
           </div>
 
-          {/* Right: Smoked-Glass Quick Signal Form */}
+          {/* Right: Navy Glass Quick Signal Form */}
           <div className="pointer-events-auto lg:col-span-4">
             <div className="glass-obsidian rounded-3xl p-5 sm:p-6">
-              <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="mb-4 flex items-center justify-between border-b border-[#38BDF8]/20 pb-3">
                 <div>
-                  <p className="font-mono text-[10px] tracking-[0.08em] text-[#FFB800]">
+                  <p className="font-mono text-[10px] tracking-[0.08em] text-[#7DD3FC]">
                     TRANSMISSION BRIEF
                   </p>
-                  <h2 className="mt-0.5 font-sans text-lg font-bold tracking-tight text-white">
+                  <h2 className="mt-0.5 font-sans text-lg font-bold tracking-tight text-[#F8FAFC]">
                     SUBMIT A SIGNAL
                   </h2>
                 </div>
-                <span className="rounded-full border border-white/12 bg-[#050505] px-2.5 py-0.5 font-mono text-[9.5px] tracking-[0.06em] text-[#9A9A9A]">
+                <span className="rounded-full border border-[#38BDF8]/25 bg-[#040814] px-2.5 py-0.5 font-mono text-[9.5px] tracking-[0.06em] text-[#CBD5E1]">
                   MAILTO READY
                 </span>
               </div>
@@ -149,7 +150,7 @@ export default function ContactCommandSection() {
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block font-mono text-[10px] tracking-[0.08em] text-[#9A9A9A]"
+                    className="block font-mono text-[10px] tracking-[0.08em] text-[#CBD5E1]"
                   >
                     YOUR NAME
                   </label>
@@ -161,14 +162,14 @@ export default function ContactCommandSection() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#050505]/90 px-3.5 py-2.5 font-sans text-sm tracking-normal text-white placeholder-[#9A9A9A]/60 focus:border-[#FF8A00] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#38BDF8]/25 bg-[#040814]/90 px-3.5 py-2.5 font-sans text-sm tracking-normal text-[#F8FAFC] placeholder-[#94A3B8]/70 focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block font-mono text-[10px] tracking-[0.08em] text-[#9A9A9A]"
+                    className="block font-mono text-[10px] tracking-[0.08em] text-[#CBD5E1]"
                   >
                     EMAIL ADDRESS
                   </label>
@@ -180,14 +181,14 @@ export default function ContactCommandSection() {
                     value={emailOrIdea}
                     onChange={(e) => setEmailOrIdea(e.target.value)}
                     placeholder="Email address"
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#050505]/90 px-3.5 py-2.5 font-sans text-sm tracking-normal text-white placeholder-[#9A9A9A]/60 focus:border-[#FF8A00] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#38BDF8]/25 bg-[#040814]/90 px-3.5 py-2.5 font-sans text-sm tracking-normal text-[#F8FAFC] placeholder-[#94A3B8]/70 focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block font-mono text-[10px] tracking-[0.08em] text-[#9A9A9A]"
+                    className="block font-mono text-[10px] tracking-[0.08em] text-[#CBD5E1]"
                   >
                     WHAT ARE WE BUILDING?
                   </label>
@@ -199,18 +200,18 @@ export default function ContactCommandSection() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Describe your project"
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#050505]/90 px-3.5 py-2.5 font-sans text-sm tracking-normal text-white placeholder-[#9A9A9A]/60 focus:border-[#FF8A00] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#38BDF8]/25 bg-[#040814]/90 px-3.5 py-2.5 font-sans text-sm tracking-normal text-[#F8FAFC] placeholder-[#94A3B8]/70 focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
 
                 <div aria-live="polite" className="min-h-[1.25rem]">
                   {submitState.status === 'error' && (
-                    <div className="rounded-xl border border-[#FF3B00]/55 bg-[#FF3B00]/12 p-3 text-xs text-white">
+                    <div className="rounded-xl border border-[#38BDF8]/55 bg-[#38BDF8]/12 p-3 text-xs text-[#F8FAFC]">
                       <p>{submitState.error}</p>
                       {submitState.mailtoUrl && (
                         <a
                           href={submitState.mailtoUrl}
-                          className="mt-1.5 inline-flex items-center gap-1 font-mono text-[10.5px] text-[#FFB800] underline"
+                          className="mt-1.5 inline-flex items-center gap-1 font-mono text-[10.5px] text-[#7DD3FC] underline"
                         >
                           OPEN MAILTO CLIENT <ExternalLink className="h-3 w-3" />
                         </a>
@@ -225,14 +226,14 @@ export default function ContactCommandSection() {
                   )}
 
                   {submitState.status === 'fallback' && (
-                    <div className="rounded-xl border border-[#FFB800]/50 bg-[#FFB800]/12 p-3 text-xs text-white">
-                      <p className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#FFB800]">
+                    <div className="rounded-xl border border-[#38BDF8]/50 bg-[#38BDF8]/12 p-3 text-xs text-[#F8FAFC]">
+                      <p className="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#7DD3FC]">
                         MAILTO FALLBACK ACTIVE
                       </p>
-                      <p className="mt-1 text-white/90">{submitState.message}</p>
+                      <p className="mt-1 text-[#E2E8F0]">{submitState.message}</p>
                       <a
                         href={submitState.mailtoUrl}
-                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#FFB800] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#050505]"
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#040814]"
                       >
                         <Mail className="h-3 w-3" /> OPEN PRE-FILLED EMAIL
                       </a>
@@ -244,7 +245,7 @@ export default function ContactCommandSection() {
                   type="submit"
                   data-magnetic
                   disabled={submitState.status === 'loading'}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#FF8A00]/80 bg-gradient-to-r from-[#FF3B00] to-[#FF8A00] px-5 py-2.5 font-mono text-xs font-bold tracking-[0.08em] text-white shadow-[0_0_24px_rgba(255,59,0,0.45)] transition-all hover:brightness-110 disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#7DD3FC]/80 bg-gradient-to-r from-[#0284C7] to-[#38BDF8] px-5 py-2.5 font-mono text-xs font-bold tracking-[0.08em] text-[#F8FAFC] shadow-[0_0_24px_rgba(56,189,248,0.38)] transition-all hover:brightness-110 disabled:opacity-60"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>{submitState.status === 'loading' ? 'SENDING...' : 'SEND SIGNAL'}</span>
@@ -255,11 +256,11 @@ export default function ContactCommandSection() {
         </div>
 
         {/* Footer Signature */}
-        <div className="flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center">
-          <p className="font-mono text-[10.5px] tracking-[0.06em] text-[#9A9A9A]">
+        <div className="flex flex-col items-start justify-between gap-2 border-t border-[#38BDF8]/20 pt-4 sm:flex-row sm:items-center">
+          <p className="font-mono text-[10.5px] tracking-[0.06em] text-[#CBD5E1]">
             © 2026 {PROFILE.brandName.toUpperCase()} · {PROFILE.location.toUpperCase()}
           </p>
-          <p className="font-mono text-[10.5px] tracking-[0.06em] text-[#FFB800]">
+          <p className="font-mono text-[10.5px] tracking-[0.06em] text-[#7DD3FC]">
             {PROFILE.statement}
           </p>
         </div>

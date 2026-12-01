@@ -48,41 +48,41 @@ function createEpochTabletTexture(
   canvas.height = 640;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    // Deep frosted-obsidian card surface matching Reference 4
-    ctx.fillStyle = isFocused ? '#120D09' : '#09090D';
+    // Deep frosted midnight-navy card surface
+    ctx.fillStyle = isFocused ? '#091834' : '#060D1F';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     const grad = ctx.createRadialGradient(256, 70, 12, 256, 130, 420);
     grad.addColorStop(
       0,
       isFocused
-        ? 'rgba(255, 184, 0, 0.34)'
+        ? 'rgba(56, 189, 248, 0.34)'
         : isMatched
-          ? 'rgba(255, 138, 0, 0.14)'
-          : 'rgba(154, 154, 154, 0.04)'
+          ? 'rgba(125, 211, 252, 0.16)'
+          : 'rgba(148, 163, 184, 0.05)'
     );
-    grad.addColorStop(1, 'rgba(5, 5, 8, 0)');
+    grad.addColorStop(1, 'rgba(4, 8, 20, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Sleek rounded frosted frame
     ctx.strokeStyle = isFocused
-      ? 'rgba(255, 184, 0, 0.85)'
+      ? 'rgba(56, 189, 248, 0.88)'
       : isMatched
-        ? 'rgba(255, 138, 0, 0.35)'
-        : 'rgba(255, 255, 255, 0.1)';
+        ? 'rgba(125, 211, 252, 0.38)'
+        : 'rgba(186, 230, 253, 0.14)';
     ctx.lineWidth = isFocused ? 4 : 2;
     ctx.beginPath();
     ctx.roundRect(14, 14, canvas.width - 28, canvas.height - 28, 22);
     ctx.stroke();
 
     // Bold Epoch Header ("2025", "FEB 26", "JUN 26", "SEP 26", "OCT 26", "NOV 26")
-    ctx.fillStyle = isFocused ? '#FFB800' : isMatched ? '#F4A24D' : '#66666E';
+    ctx.fillStyle = isFocused ? '#38BDF8' : isMatched ? '#7DD3FC' : '#64748B';
     ctx.font = '700 84px Anton, Impact, sans-serif';
     ctx.fillText(epochLabel, 36, 114);
 
     // Milestone headline
-    ctx.fillStyle = isMatched ? '#FFFFFF' : '#9A9A9A';
+    ctx.fillStyle = isMatched ? '#F8FAFC' : '#94A3B8';
     ctx.font = '600 22px "Space Grotesk", sans-serif';
     const headline = milestone ? milestone.title.toUpperCase() : 'ARCHIVE EPOCH';
     const words = headline.split(' ');
@@ -95,7 +95,7 @@ function createEpochTabletTexture(
     ctx.fillText(line1, 36, 170);
     if (line2) ctx.fillText(line2, 36, 204);
 
-    ctx.fillStyle = '#9A9A9A';
+    ctx.fillStyle = '#CBD5E1';
     ctx.font = '500 17px "JetBrains Mono", monospace';
     ctx.fillText(
       milestone ? milestone.locationOrIssuer.slice(0, 34) : `${countInEpoch} RECORDS`,
@@ -104,8 +104,8 @@ function createEpochTabletTexture(
     );
 
     // Subtle dark architectural crest panel
-    ctx.fillStyle = 'rgba(5, 5, 8, 0.86)';
-    ctx.strokeStyle = isFocused ? 'rgba(255, 184, 0, 0.35)' : 'rgba(255, 255, 255, 0.1)';
+    ctx.fillStyle = 'rgba(4, 8, 20, 0.88)';
+    ctx.strokeStyle = isFocused ? 'rgba(56, 189, 248, 0.4)' : 'rgba(186, 230, 253, 0.12)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(36, 336, canvas.width - 72, 250, 14);
@@ -118,13 +118,13 @@ function createEpochTabletTexture(
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.strokeStyle =
-        idx === 1 && isFocused ? '#FFB800' : 'rgba(255, 184, 0, 0.22)';
+        idx === 1 && isFocused ? '#38BDF8' : 'rgba(56, 189, 248, 0.24)';
       ctx.lineWidth = idx === 1 ? 2.5 : 1.25;
       ctx.stroke();
     });
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = isFocused ? '#FFB800' : '#FFFFFF';
+    ctx.fillStyle = isFocused ? '#BAE6FD' : '#F8FAFC';
     ctx.font = '700 24px "JetBrains Mono", monospace';
     ctx.fillText(`${countInEpoch} RECORD${countInEpoch === 1 ? '' : 'S'}`, cx, cy + 8);
     ctx.textAlign = 'left';
@@ -326,9 +326,9 @@ export default function GoldenClockScene({
 
   const portraitMat = useMemo(() => {
     return createPortraitStageMaterial(getTransparentFallbackTexture(), {
-      rimColor: '#FF8A00',
-      goldColor: '#FFB800',
-      rimStrength: 0.58,
+      rimColor: '#38BDF8',
+      goldColor: '#BAE6FD',
+      rimStrength: 0.56,
       fadeStart: 0.0,
       fadeEnd: 0.0,
       radialEdgeFade: 0.0,
@@ -336,12 +336,12 @@ export default function GoldenClockScene({
     });
   }, []);
 
-  const clockGlowMat = useMemo(() => createRadialGlowMaterial('#FFB800', 0.5), []);
+  const clockGlowMat = useMemo(() => createRadialGlowMaterial('#38BDF8', 0.46), []);
   const beamMat = useMemo(
     () =>
       createMetallicLineMaterial({
-        color: '#FFB800',
-        hdrBoost: 1.85,
+        color: '#7DD3FC',
+        hdrBoost: 1.7,
         opacity: 0.86,
       }),
     []
@@ -429,10 +429,10 @@ export default function GoldenClockScene({
 
   return (
     <group ref={chamberRef} position={[0, CHAMBER_Y.timeline, 0]}>
-      <pointLight position={[2.2, 3.0, -1.0]} color="#FFB800" intensity={18} distance={26} />
-      <pointLight position={[0, 0.2, 2.2]} color="#FF8A00" intensity={8} distance={18} />
+      <pointLight position={[2.2, 3.0, -1.0]} color="#38BDF8" intensity={16} distance={26} />
+      <pointLight position={[0, 0.2, 2.2]} color="#7DD3FC" intensity={8} distance={18} />
 
-      {/* Giant Top-Right Architectural Golden Clock */}
+      {/* Giant Top-Right Chronometer Dial */}
       <group
         ref={dialRef}
         position={[2.15, 2.35, -2.9]}
@@ -442,26 +442,26 @@ export default function GoldenClockScene({
           <planeGeometry args={[10.5, 10.5]} />
         </mesh>
 
-        {/* Smoked glass clock disc */}
+        {/* Smoked midnight-navy glass clock disc */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.05]}>
           <cylinderGeometry args={[dialRadius, dialRadius, 0.05, 60]} />
           <meshStandardMaterial
-            color="#0B0B0F"
+            color="#060D1F"
             transparent
-            opacity={0.58}
+            opacity={0.68}
             roughness={0.12}
             metalness={0.44}
             envMapIntensity={1.4}
           />
         </mesh>
 
-        {/* Luminous Concentric Golden-Amber Rings */}
+        {/* Luminous Concentric Diamond-Blue Rings */}
         {[dialRadius, dialRadius * 0.82, dialRadius * 0.56, dialRadius + 0.36].map(
           (rad, idx) => (
             <mesh key={rad} position={[0, 0, 0.02 - idx * 0.01]}>
               <torusGeometry args={[rad, idx === 0 ? 0.03 : 0.014, 10, 84]} />
               <meshBasicMaterial
-                color={idx === 0 || idx === 3 ? '#FFB800' : '#FF8A00'}
+                color={idx === 0 || idx === 3 ? '#38BDF8' : '#7DD3FC'}
                 toneMapped={idx !== 2}
                 transparent
                 opacity={idx === 2 ? 0.55 : 0.94}
@@ -470,7 +470,7 @@ export default function GoldenClockScene({
           )
         )}
 
-        {/* Golden clock rim dust sparks */}
+        {/* Chronometer rim dust sparks */}
         <EmberParticles
           count={Math.round(44 * profile.particleMultiplier)}
           spreadX={dialRadius * 2.2}
@@ -478,8 +478,8 @@ export default function GoldenClockScene({
           spreadZ={0.7}
           speed={0.08}
           size={0.016}
-          color="#FFD07B"
-          hdrMultiplier={2.1}
+          color="#BAE6FD"
+          hdrMultiplier={1.85}
           includeFloorSparks={false}
           activeRef={isActiveRef}
         />
@@ -487,27 +487,27 @@ export default function GoldenClockScene({
         {/* 72 Metallic Radial Calibration Ticks */}
         <instancedMesh ref={ticksRef} args={[undefined, undefined, CALIBRATION_TICKS]}>
           <boxGeometry args={[0.018, 0.13, 0.025]} />
-          <meshBasicMaterial color="#FFB800" />
+          <meshBasicMaterial color="#7DD3FC" />
         </instancedMesh>
 
         {/* Glowing Central Pivot + Two Luminous Hands */}
         <group position={[0, 0, 0.08]}>
           <mesh position={[0, 0, 0.03]}>
             <sphereGeometry args={[0.16, 24, 24]} />
-            <meshBasicMaterial color="#FFE599" toneMapped={false} />
+            <meshBasicMaterial color="#BAE6FD" toneMapped={false} />
           </mesh>
 
           <group ref={handRef}>
             <mesh position={[0, dialRadius * 0.52, 0.01]}>
               <boxGeometry args={[0.044, dialRadius * 1.04, 0.025]} />
-              <meshBasicMaterial color="#FFCC4D" toneMapped={false} />
+              <meshBasicMaterial color="#38BDF8" toneMapped={false} />
             </mesh>
           </group>
 
           <group ref={subHandRef}>
             <mesh position={[0, dialRadius * 0.36, 0.005]}>
               <boxGeometry args={[0.034, dialRadius * 0.72, 0.02]} />
-              <meshBasicMaterial color="#FF8A00" toneMapped={false} />
+              <meshBasicMaterial color="#7DD3FC" toneMapped={false} />
             </mesh>
           </group>
         </group>
@@ -562,19 +562,19 @@ export default function GoldenClockScene({
         spreadZ={5.5}
         speed={0.2}
         size={0.014}
-        color="#FFB800"
-        hdrMultiplier={1.85}
+        color="#7DD3FC"
+        hdrMultiplier={1.7}
         floorY={-1.95}
         activeRef={isActiveRef}
       />
 
       <ChamberFloor
         y={-2.0}
-        ringColor="#FF8A00"
-        secondaryRingColor="#FFB800"
-        glowColor="#FF8A00"
-        glowOpacity={0.55}
-        ringOpacity={0.92}
+        ringColor="#38BDF8"
+        secondaryRingColor="#BAE6FD"
+        glowColor="#38BDF8"
+        glowOpacity={0.5}
+        ringOpacity={0.88}
         hdrRings
       />
     </group>

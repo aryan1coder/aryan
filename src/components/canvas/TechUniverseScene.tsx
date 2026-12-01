@@ -99,9 +99,9 @@ export default function TechUniverseScene({
 
   const portraitMat = useMemo(() => {
     return createPortraitStageMaterial(getTransparentFallbackTexture(), {
-      rimColor: '#FF8A00',
-      goldColor: '#FFB800',
-      rimStrength: 0.5,
+      rimColor: '#38BDF8',
+      goldColor: '#BAE6FD',
+      rimStrength: 0.48,
       fadeStart: 0.22,
       fadeEnd: 0.0,
       radialEdgeFade: 0.14,
@@ -112,15 +112,15 @@ export default function TechUniverseScene({
   const smokeMat = useMemo(
     () =>
       createSmokeBackdropMaterial({
-        intensity: 0.62,
-        colorHot: '#FF3B00',
-        colorDeep: '#4B1200',
-        colorGold: '#FFB800',
+        intensity: 0.58,
+        colorHot: '#38BDF8',
+        colorDeep: '#061530',
+        colorGold: '#7DD3FC',
       }),
     []
   );
 
-  const glowMat = useMemo(() => createRadialGlowMaterial('#FF3B00', 0.44), []);
+  const glowMat = useMemo(() => createRadialGlowMaterial('#38BDF8', 0.42), []);
 
   // Sweeping crimson-orange & amber 3D TubeGeometry energy ribbons encircling the orbital space
   const { ribbonMainGeo, ribbonSubGeo } = useMemo(() => {
@@ -158,11 +158,11 @@ export default function TechUniverseScene({
   const ribbonMainMat = useMemo(
     () =>
       createEnergyRibbonMaterial({
-        coreColor: '#FFB800',
-        edgeColor: '#FF3B00',
-        hdrBoost: 1.95,
+        coreColor: '#BAE6FD',
+        edgeColor: '#38BDF8',
+        hdrBoost: 1.75,
         speed: 0.72,
-        opacity: 0.95,
+        opacity: 0.92,
       }),
     []
   );
@@ -170,11 +170,11 @@ export default function TechUniverseScene({
   const ribbonSubMat = useMemo(
     () =>
       createEnergyRibbonMaterial({
-        coreColor: '#FFFFFF',
-        edgeColor: '#FF8A00',
-        hdrBoost: 1.55,
+        coreColor: '#F8FAFC',
+        edgeColor: '#7DD3FC',
+        hdrBoost: 1.45,
         speed: 0.92,
-        opacity: 0.72,
+        opacity: 0.7,
       }),
     []
   );
@@ -266,9 +266,9 @@ export default function TechUniverseScene({
 
   return (
     <group ref={chamberRef} position={[0, CHAMBER_Y.universe, 0]}>
-      <pointLight position={[0, 1.5, -2.5]} color="#FF3B00" intensity={16} distance={22} />
-      <pointLight position={[-3.5, 2.5, 2.5]} color="#FFB800" intensity={6} distance={18} />
-      <pointLight position={[3.5, 2.0, 2.5]} color="#38BDF8" intensity={3.8} distance={18} />
+      <pointLight position={[0, 1.5, -2.5]} color="#38BDF8" intensity={15} distance={22} />
+      <pointLight position={[-3.5, 2.5, 2.5]} color="#7DD3FC" intensity={6} distance={18} />
+      <pointLight position={[3.5, 2.0, 2.5]} color="#BAE6FD" intensity={4.2} distance={18} />
 
       <mesh ref={smokeRef} position={[0, 0.35, -3.5]} material={smokeMat}>
         <planeGeometry args={[18, 10.5]} />
@@ -314,18 +314,18 @@ export default function TechUniverseScene({
         spreadZ={6}
         speed={0.25}
         size={0.015}
-        color="#FFB800"
-        hdrMultiplier={1.9}
+        color="#7DD3FC"
+        hdrMultiplier={1.7}
         floorY={-1.95}
         activeRef={isActiveRef}
       />
 
       <ChamberFloor
         y={-2.02}
-        ringColor="#FF8A00"
-        secondaryRingColor="#FF3B00"
-        glowColor="#FF3B00"
-        glowOpacity={0.55}
+        ringColor="#38BDF8"
+        secondaryRingColor="#BAE6FD"
+        glowColor="#38BDF8"
+        glowOpacity={0.52}
         ringOpacity={0.28}
       />
     </group>

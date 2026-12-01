@@ -1,12 +1,13 @@
 export const PALETTE = {
-  void: '#050505',
-  obsidian: '#0B0B0F',
-  crimson: '#FF3B00',
-  amber: '#FFB800',
-  orange: '#FF8A00',
+  void: '#040814',
+  obsidian: '#060D1F',
+  navyElevated: '#091326',
+  crimson: '#38BDF8',
+  amber: '#7DD3FC',
+  orange: '#BAE6FD',
   cyan: '#38BDF8',
-  white: '#FFFFFF',
-  muted: '#9A9A9A',
+  white: '#F8FAFC',
+  muted: '#CBD5E1',
 } as const;
 
 export const SCENE_CONFIG = {
@@ -31,7 +32,7 @@ export const SCENE_CONFIG = {
     endAngle: -Math.PI * 0.12,
   },
   about: {
-    portraitScaleMin: 0.65,
-    portraitScaleMax: 1.15,
+    portraitScaleMin: 0.72,
+    portraitScaleMax: 1.08,
   },
 } as const;

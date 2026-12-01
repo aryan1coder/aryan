@@ -21,11 +21,11 @@ interface ChamberFloorProps {
  */
 export default function ChamberFloor({
   y = -1.92,
-  ringColor = '#FF8A00',
-  secondaryRingColor = '#FFFFFF',
-  glowColor = '#FF3B00',
-  glowOpacity = 0.45,
-  ringOpacity = 0.55,
+  ringColor = '#38BDF8',
+  secondaryRingColor = '#BAE6FD',
+  glowColor = '#38BDF8',
+  glowOpacity = 0.42,
+  ringOpacity = 0.52,
   hdrRings = false,
   showGrid = false,
 }: ChamberFloorProps) {
@@ -92,7 +92,7 @@ export default function ChamberFloor({
 
       {showGrid && (
         <gridHelper
-          args={[26, 26, '#FF8A00', '#1B1B24']}
+          args={[26, 26, '#38BDF8', '#0C1E3A']}
           position={[0, 0.018, -1.2]}
         />
       )}

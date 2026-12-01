@@ -50,7 +50,7 @@ function createCubeLabelTexture(
     ctx.font = '600 44px "Space Grotesk", system-ui, sans-serif';
     ctx.shadowColor = brandColor;
     ctx.shadowBlur = 10;
-    ctx.fillStyle = '#F5F5F5';
+    ctx.fillStyle = '#F8FAFC';
     ctx.fillText(name, 256, 62);
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -268,21 +268,21 @@ export default function OrbitingLogoCube({
           />
         </mesh>
 
-        {/* Luxury obsidian glass cube */}
+        {/* Midnight navy obsidian glass cube */}
         <RoundedBox args={[1.1, 1.1, 0.42]} radius={0.18} smoothness={4}>
           <meshPhysicalMaterial
             ref={glassMatRef}
-            color="#070709"
+            color="#060D1F"
             transparent
             opacity={isDimmed ? 0.46 : 0.96}
             roughness={0.08}
-            metalness={0.65}
+            metalness={0.62}
             clearcoat={1.0}
             clearcoatRoughness={0.05}
             reflectivity={1.0}
-            envMapIntensity={2.2}
-            emissive={active ? tech.glowColor : '#080810'}
-            emissiveIntensity={0.05}
+            envMapIntensity={2.0}
+            emissive={active ? tech.glowColor : '#091326'}
+            emissiveIntensity={0.06}
           />
         </RoundedBox>
 

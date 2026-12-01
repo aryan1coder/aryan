@@ -58,8 +58,8 @@ export default function ConnectingLinesRig({
   const primaryMat = useMemo(
     () =>
       createEnergyRibbonMaterial({
-        coreColor: '#FFB800',
-        edgeColor: '#FF3B00',
+        coreColor: '#BAE6FD',
+        edgeColor: '#38BDF8',
         hdrBoost: 1.15,
         speed: 0.65,
         opacity: 0.22,
@@ -70,8 +70,8 @@ export default function ConnectingLinesRig({
   const secondaryMat = useMemo(
     () =>
       createEnergyRibbonMaterial({
-        coreColor: '#FF8A00',
-        edgeColor: '#FF3B00',
+        coreColor: '#7DD3FC',
+        edgeColor: '#0284C7',
         hdrBoost: 1.05,
         speed: 0.48,
         opacity: 0.16,

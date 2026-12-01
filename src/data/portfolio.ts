@@ -30,6 +30,7 @@ export const PROFILE = {
     silhouette: '/me/aryan-silhouette.png',
     floatingBack: '/me/aryan-floating-back.png',
     floatingSide: '/me/aryan-floating-side.png',
+    dragonSnake: '/me/dragon-snake.png',
   },
   seo: {
     title: 'Aryan Saxena | Full-Stack Developer & AI Builder',
@@ -52,11 +53,11 @@ export const CHAMBER_Y = {
 } as const;
 
 export const NAV_SECTIONS: NavSection[] = [
-  { id: 'universe', number: '02', label: 'UNIVERSE' },
-  { id: 'timeline', number: '03', label: 'TIMELINE' },
-  { id: 'projects', number: '04', label: 'WORK' },
-  { id: 'about', number: '05', label: 'ABOUT' },
-  { id: 'contact', number: '06', label: 'CONTACT' },
+  { id: 'about', number: '02', label: 'About' },
+  { id: 'universe', number: '03', label: 'Tech' },
+  { id: 'timeline', number: '04', label: 'Timeline' },
+  { id: 'projects', number: '05', label: 'Projects' },
+  { id: 'contact', number: '06', label: 'Contact' },
 ];
 
 export const ALL_SECTION_IDS = [
@@ -112,7 +113,7 @@ export const PROJECTS: Project[] = [
     ],
     liveUrl: 'https://civic-air-wine.vercel.app/',
     githubUrl: 'https://github.com/aryan1coder/warm-up',
-    accentColor: '#FF3B00',
+    accentColor: '#38BDF8',
     posterPath: '/projects/civic-air.png',
     previewKind: 'civic-air',
   },
@@ -133,7 +134,7 @@ export const PROJECTS: Project[] = [
       'Vercel production deployment',
     ],
     liveUrl: 'https://smart-mandi-iota.vercel.app/',
-    accentColor: '#FF8A00',
+    accentColor: '#7DD3FC',
     posterPath: '/projects/smart-mandi.png',
     previewKind: 'smart-mandi',
   },
@@ -153,7 +154,7 @@ export const PROJECTS: Project[] = [
       'Fast edge delivery on Vercel',
     ],
     liveUrl: 'https://shiv-sweets-bhopal.vercel.app/',
-    accentColor: '#FFB800',
+    accentColor: '#BAE6FD',
     posterPath: '/projects/shiv-sweets.png',
     previewKind: 'shiv-sweets',
   },
@@ -173,7 +174,7 @@ export const PROJECTS: Project[] = [
       'Responsive multi-device architecture',
     ],
     liveUrl: 'https://hotel-vrindavan-palace-biaora.vercel.app/',
-    accentColor: '#FF3B00',
+    accentColor: '#38BDF8',
     posterPath: '/projects/vrindavan-palace.png',
     previewKind: 'vrindavan',
   },
@@ -212,7 +213,7 @@ export const PROJECTS: Project[] = [
       'Restaurant catalog structuring',
       'Archived product experiment',
     ],
-    accentColor: '#9A9A9A',
+    accentColor: '#94A3B8',
     posterPath: '/projects/tapdish.png',
     previewKind: 'tapdish',
   },
@@ -231,7 +232,7 @@ export const PROJECTS: Project[] = [
       'Personalized digital title cards for ~70–85 Class 12 seniors',
       'Interactive commemorative presentation',
     ],
-    accentColor: '#FFB800',
+    accentColor: '#7DD3FC',
     posterPath: '/projects/farewell-portal.png',
     previewKind: 'farewell',
   },
@@ -241,19 +242,19 @@ export const PROJECTS: Project[] = [
     title: 'MP WEB STUDIOS & PROJECT ARCHIVE',
     tagline: '3 SaaS applications & 15 e-commerce/showcase websites',
     description:
-      'The broader engineering and agency archive spanning MP Web Studios client builds, 3 SaaS applications, and 15 e-commerce and commercial showcase websites — including Satakshi Ayurveda and Satakshi Jewellery brand assets.',
+      'The broader engineering and agency archive spanning MP Web Studios client builds, 3 SaaS applications, and 15 e-commerce and commercial showcase websites — including Satakshi Ayurveda brand assets.',
     status: 'Agency & GitHub Archive',
     isMaintained: true,
     stack: ['Next.js', 'React', 'Node.js', 'Supabase', 'Vercel'],
     features: [
       '3 SaaS applications engineered end-to-end',
       '15 e-commerce and commercial showcase websites',
-      'Includes Satakshi Ayurveda & Satakshi Jewellery assets',
+      'Includes Satakshi Ayurveda brand assets',
       'Public repositories and experiments on GitHub',
     ],
-    highlights: ['Satakshi Ayurveda', 'Satakshi Jewellery', 'MP Web Studios'],
+    highlights: ['Satakshi Ayurveda', 'MP Web Studios'],
     githubUrl: 'https://github.com/aryan1coder',
-    accentColor: '#FF3B00',
+    accentColor: '#38BDF8',
     posterPath: '/projects/mp-web-studios.png',
     previewKind: 'archive',
   },
@@ -558,8 +559,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Claude',
     category: 'AI / CREATIVE',
     logoPath: '/logos/claude.svg',
-    brandColor: '#D97757',
-    glowColor: '#FF8A00',
+    brandColor: '#7DD3FC',
+    glowColor: '#38BDF8',
     description:
       'Frontier reasoning and engineering partner used for system architecture, refactoring, and structured AI workflows.',
     technicalContext:
@@ -573,8 +574,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'OpenAI',
     category: 'AI / CREATIVE',
     logoPath: '/logos/openai.svg',
-    brandColor: '#FFFFFF',
-    glowColor: '#FF8A00',
+    brandColor: '#F8FAFC',
+    glowColor: '#7DD3FC',
     needsLightTreatment: true,
     description:
       'Foundational LLM APIs and structured JSON outputs for intelligent developer and product interfaces.',
@@ -590,7 +591,7 @@ export const TECHNOLOGIES: Technology[] = [
     category: 'AI / CREATIVE',
     logoPath: '/logos/gemini.svg',
     brandColor: '#38BDF8',
-    glowColor: '#FFB800',
+    glowColor: '#BAE6FD',
     description:
       'Multimodal Google AI models powering real-world civic briefings, statistical summarization, and Google Cloud ADK agents.',
     technicalContext:
@@ -608,8 +609,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Midjourney',
     category: 'AI / CREATIVE',
     logoPath: '/logos/midjourney.svg',
-    brandColor: '#FFB800',
-    glowColor: '#FF3B00',
+    brandColor: '#BAE6FD',
+    glowColor: '#38BDF8',
     needsLightTreatment: true,
     description:
       'Generative visual exploration tool for moodboarding lighting direction, material studies, and editorial art concepts.',
@@ -624,8 +625,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Cursor',
     category: 'AI / CREATIVE',
     logoPath: '/logos/cursor.svg',
-    brandColor: '#EDECEC',
-    glowColor: '#FF3B00',
+    brandColor: '#F8FAFC',
+    glowColor: '#7DD3FC',
     description:
       'AI-native code editor accelerating full-stack velocity from rapid hackathon builds to production web systems.',
     technicalContext:
@@ -640,7 +641,7 @@ export const TECHNOLOGIES: Technology[] = [
     category: 'AI / CREATIVE',
     logoPath: '/logos/google-antigravity.svg',
     brandColor: '#38BDF8',
-    glowColor: '#FF8A00',
+    glowColor: '#7DD3FC',
     description:
       'Agentic AI engineering environment for autonomous architecture, multi-step verification, and creative web systems.',
     technicalContext:
@@ -654,8 +655,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Figma',
     category: 'AI / CREATIVE',
     logoPath: '/logos/figma.svg',
-    brandColor: '#F24E1E',
-    glowColor: '#FF8A00',
+    brandColor: '#7DD3FC',
+    glowColor: '#38BDF8',
     description:
       'Interface design, layout grids, typographic hierarchy, and component specification before production code.',
     technicalContext:
@@ -673,8 +674,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Framer',
     category: 'AI / CREATIVE',
     logoPath: '/logos/framer.svg',
-    brandColor: '#FFFFFF',
-    glowColor: '#FF3B00',
+    brandColor: '#F8FAFC',
+    glowColor: '#38BDF8',
     needsLightTreatment: true,
     description:
       'Motion-driven web prototyping and expressive interactive micro-animation language across React interfaces.',
@@ -689,8 +690,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Spline',
     category: 'AI / CREATIVE',
     logoPath: '/logos/spline.svg',
-    brandColor: '#FFB800',
-    glowColor: '#FFB800',
+    brandColor: '#BAE6FD',
+    glowColor: '#7DD3FC',
     needsLightTreatment: true,
     description:
       'Spatial 3D composition and material exploration for interactive web scenes and dimensional storytelling.',
@@ -705,8 +706,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Notion',
     category: 'AI / CREATIVE',
     logoPath: '/logos/notion.svg',
-    brandColor: '#FFFFFF',
-    glowColor: '#FFB800',
+    brandColor: '#F8FAFC',
+    glowColor: '#BAE6FD',
     description:
       'Central operating system for product roadmaps, hackathon specs, agency client briefs, and knowledge bases.',
     technicalContext:
@@ -722,8 +723,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Next.js',
     category: 'DEVELOPMENT',
     logoPath: '/logos/nextjs.svg',
-    brandColor: '#FFFFFF',
-    glowColor: '#FF3B00',
+    brandColor: '#F8FAFC',
+    glowColor: '#38BDF8',
     description:
       'Primary full-stack React framework with App Router, Server Components, and high-performance production delivery.',
     technicalContext:
@@ -801,8 +802,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Three.js',
     category: 'DEVELOPMENT',
     logoPath: '/logos/threejs.svg',
-    brandColor: '#FF8A00',
-    glowColor: '#FF3B00',
+    brandColor: '#7DD3FC',
+    glowColor: '#38BDF8',
     needsLightTreatment: true,
     description:
       'Real-time WebGL graphics engine powering custom GLSL shaders, reflective stages, orbital rigs, and camera choreography.',
@@ -818,7 +819,7 @@ export const TECHNOLOGIES: Technology[] = [
     category: 'DEVELOPMENT',
     logoPath: '/logos/nodejs.svg',
     brandColor: '#539E43',
-    glowColor: '#FF8A00',
+    glowColor: '#38BDF8',
     description:
       'Server-side JavaScript runtime handling API routes, backend integrations, build tooling, and full-stack logic.',
     technicalContext:
@@ -832,8 +833,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Python',
     category: 'DEVELOPMENT',
     logoPath: '/logos/python.svg',
-    brandColor: '#FFB800',
-    glowColor: '#FFB800',
+    brandColor: '#BAE6FD',
+    glowColor: '#7DD3FC',
     description:
       'Data processing, statistical workflows, concurrent programming, and AI agent experimentation.',
     technicalContext:
@@ -867,8 +868,8 @@ export const TECHNOLOGIES: Technology[] = [
     name: 'Vercel',
     category: 'INFRASTRUCTURE',
     logoPath: '/logos/vercel.svg',
-    brandColor: '#FFFFFF',
-    glowColor: '#FF3B00',
+    brandColor: '#F8FAFC',
+    glowColor: '#38BDF8',
     description:
       'Edge-first deployment platform delivering instant previews and production hosting for web applications.',
     technicalContext:
@@ -907,7 +908,7 @@ export const CONTACT_ITEMS: ContactItem[] = [
     href: CONTACT_INFO.githubUrl,
     external: true,
     logoPath: '/logos/github.svg',
-    accentColor: '#FF3B00',
+    accentColor: '#38BDF8',
   },
   {
     id: 'linkedin',
@@ -917,7 +918,7 @@ export const CONTACT_ITEMS: ContactItem[] = [
     href: CONTACT_INFO.linkedinUrl,
     external: true,
     logoPath: '/logos/linkedin.svg',
-    accentColor: '#38BDF8',
+    accentColor: '#7DD3FC',
   },
   {
     id: 'whatsapp',
@@ -927,7 +928,7 @@ export const CONTACT_ITEMS: ContactItem[] = [
     href: CONTACT_INFO.whatsappHref,
     copyValue: CONTACT_INFO.phoneDisplay,
     external: true,
-    accentColor: '#FF8A00',
+    accentColor: '#BAE6FD',
   },
   {
     id: 'email',
@@ -936,7 +937,7 @@ export const CONTACT_ITEMS: ContactItem[] = [
     displayValue: CONTACT_INFO.email,
     href: CONTACT_INFO.mailtoHref,
     copyValue: CONTACT_INFO.email,
-    accentColor: '#FF3B00',
+    accentColor: '#38BDF8',
   },
   {
     id: 'phone',
@@ -945,6 +946,6 @@ export const CONTACT_ITEMS: ContactItem[] = [
     displayValue: CONTACT_INFO.phoneDisplay,
     href: CONTACT_INFO.telHref,
     copyValue: CONTACT_INFO.phoneDisplay,
-    accentColor: '#FFB800',
+    accentColor: '#7DD3FC',
   },
 ];

@@ -135,8 +135,8 @@ export async function loadSvgAsTexture({
             size * 0.5,
             size * 0.45
           );
-          halo.addColorStop(0, `${brandColor}1E`);
-          halo.addColorStop(0.6, 'rgba(255, 180, 90, 0.04)');
+          halo.addColorStop(0, `${brandColor}24`);
+          halo.addColorStop(0.6, 'rgba(56, 189, 248, 0.06)');
           halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = halo;
           ctx.fillRect(0, 0, size, size);
