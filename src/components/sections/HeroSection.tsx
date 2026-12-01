@@ -66,6 +66,9 @@ export default function HeroSection() {
       aria-label="Hero — Welcome to Aryan Saxena's Universe"
       className="relative min-h-[165svh] w-full"
     >
+      <h1 className="sr-only">
+        {PROFILE.brandName} — {PROFILE.heroTopRole}, Founder of MP Web Studios
+      </h1>
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <div
           ref={hudRef}

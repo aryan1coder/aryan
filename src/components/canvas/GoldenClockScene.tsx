@@ -171,10 +171,10 @@ function EpochTabletNode({
         epochLabel,
         milestone,
         countInEpoch,
-        isFocused,
+        false,
         isMatched
       ),
-    [epochLabel, milestone, countInEpoch, isFocused, isMatched]
+    [epochLabel, milestone, countInEpoch, isMatched]
   );
 
   useEffect(() => {

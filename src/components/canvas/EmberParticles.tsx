@@ -52,7 +52,7 @@ export default function EmberParticles({
   const yPositionsRef = useRef<Float32Array>(new Float32Array(0));
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  const geometry = useMemo(() => new THREE.IcosahedronGeometry(1, 0), []);
+  const geometry = useMemo(() => new THREE.OctahedronGeometry(1, 0), []);
   const material = useMemo(() => {
     const hdrColor = new THREE.Color(color).multiplyScalar(hdrMultiplier);
     return new THREE.MeshBasicMaterial({

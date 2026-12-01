@@ -113,7 +113,7 @@ export default function ContactCommandSection() {
     <footer
       id="contact"
       aria-label="Floating Contact Command Deck"
-      className="relative min-h-[115svh] w-full"
+      className="pointer-events-none relative z-20 min-h-[115svh] w-full"
     >
       <div className="pointer-events-none relative z-20 mx-auto flex min-h-[115svh] max-w-[1440px] flex-col justify-between px-4 pb-6 pt-24 sm:px-8">
         {/* Asymmetric layout: left title + open space for 3D deck & side pose + right form */}

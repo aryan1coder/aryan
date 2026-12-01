@@ -91,8 +91,8 @@ export default function ProjectDetailModal({
           <Image
             src={project.posterPath}
             alt={`${project.title} preview`}
-            width={2752}
-            height={1536}
+            width={1280}
+            height={714}
             className="aspect-[16/9] w-full object-cover"
           />
         </div>

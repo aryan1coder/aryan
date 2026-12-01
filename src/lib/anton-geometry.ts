@@ -7,20 +7,7 @@ import * as THREE from 'three';
  */
 
 function makeLetterShapeA(w: number, h: number, stroke: number): THREE.Shape {
-  const s = new THREE.Shape();
   const topInset = w * 0.28;
-  // Outer A trapezoid
-  s.moveTo(0, 0);
-  s.lineTo(stroke * 1.02, 0);
-  s.lineTo(w * 0.5 - stroke * 0.25, h * 0.33);
-  s.lineTo(w * 0.5 + stroke * 0.25, h * 0.33);
-  s.lineTo(w - stroke * 1.02, 0);
-  s.lineTo(w, 0);
-  s.lineTo(w - topInset, h);
-  s.lineTo(topInset, h);
-  s.closePath();
-
-  // Inner crossbar cutout replaced by symmetric A window hole:
   const inner = new THREE.Shape();
   inner.moveTo(0, 0);
   inner.lineTo(w * 0.26, 0);
@@ -41,6 +28,7 @@ function makeLetterShapeA(w: number, h: number, stroke: number): THREE.Shape {
   hole.lineTo(w * 0.45, peakY);
   hole.closePath();
   inner.holes.push(hole);
+  void stroke;
   return inner;
 }
 
@@ -140,8 +128,8 @@ export function createCondensedAryanGeometries(): {
     bevelEnabled: true,
     bevelThickness: 0.045,
     bevelSize: 0.03,
-    bevelSegments: 3,
-    curveSegments: 10,
+    bevelSegments: 2,
+    curveSegments: 6,
   };
 
   const defs = [

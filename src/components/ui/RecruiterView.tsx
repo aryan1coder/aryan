@@ -238,8 +238,8 @@ export default function RecruiterView({
                         <Image
                           src={project.posterPath}
                           alt={`${project.title} preview`}
-                          width={1376}
-                          height={768}
+                          width={1280}
+                          height={714}
                           className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                         />
                         <span className="absolute left-3 top-3 rounded-full border border-[#38BDF8]/35 bg-[#040814]/90 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#BAE6FD]">

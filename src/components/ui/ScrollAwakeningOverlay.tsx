@@ -11,7 +11,7 @@ export interface ScrollAwakeningHandle {
  * so GPU-composited CSS layers animate smoothly at 60fps with zero runtime cost.
  */
 function createSmokeTextureDataUrl(): string {
-  const size = 256;
+  const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -85,11 +85,31 @@ const ScrollAwakeningOverlay = React.forwardRef<ScrollAwakeningHandle>(
     const gazeGlowRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-      const url = createSmokeTextureDataUrl();
-      if (!url) return;
-      const bg = `url("${url}")`;
-      if (smokeLeftRef.current) smokeLeftRef.current.style.backgroundImage = bg;
-      if (smokeRightRef.current) smokeRightRef.current.style.backgroundImage = bg;
+      let cancelled = false;
+      const run = () => {
+        if (cancelled) return;
+        const url = createSmokeTextureDataUrl();
+        if (!url) return;
+        const bg = `url("${url}")`;
+        if (smokeLeftRef.current) smokeLeftRef.current.style.backgroundImage = bg;
+        if (smokeRightRef.current) smokeRightRef.current.style.backgroundImage = bg;
+      };
+      const idleWin = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof idleWin.requestIdleCallback === 'function') {
+        const id = idleWin.requestIdleCallback(run, { timeout: 600 });
+        return () => {
+          cancelled = true;
+          idleWin.cancelIdleCallback?.(id);
+        };
+      }
+      const timer = window.setTimeout(run, 60);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+      };
     }, []);
 
     useImperativeHandle(

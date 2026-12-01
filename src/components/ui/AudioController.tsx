@@ -167,7 +167,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         ref={audioRef}
         src="/audio/music.mp3"
         loop
-        preload="auto"
+        preload="none"
         onError={() => {
           setIsAvailable(false);
           setIsPlaying(false);

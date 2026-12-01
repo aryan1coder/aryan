@@ -9,9 +9,8 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
+import dynamic from 'next/dynamic';
 import { Canvas, type RootState, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
-import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { useDeviceProfile } from '@/hooks/useDeviceProfile';
 import {
@@ -25,6 +24,15 @@ import type { PerformanceTier, SceneProgress } from '@/types';
 import CameraRig from '@/components/canvas/CameraRig';
 import ConnectingLinesRig from '@/components/canvas/ConnectingLinesRig';
 import LiquidGlassFloor from '@/components/canvas/LiquidGlassFloor';
+
+const StudioEnvironment = dynamic(
+  () => import('@/components/canvas/StudioEnvironment'),
+  { ssr: false }
+);
+const PostProcessingEffects = dynamic(
+  () => import('@/components/canvas/PostProcessingEffects'),
+  { ssr: false }
+);
 
 if (typeof window !== 'undefined') {
   ensureUpstreamClockWarningGuarded();
@@ -59,54 +67,6 @@ class SceneErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
     }
     return this.props.children;
   }
-}
-
-function StudioEnvironment() {
-  return (
-    <Environment resolution={128} frames={1}>
-      <group rotation={[-Math.PI / 4, 0, 0]}>
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          color="#FFFFFF"
-          position={[0, 6, 1]}
-          rotation={[Math.PI / 2, 0, 0]}
-          scale={[12, 3.5, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.55}
-          color="#38BDF8"
-          position={[0, 3.2, -6]}
-          scale={[9, 2.2, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.65}
-          color="#7DD3FC"
-          position={[-6, 2.4, 2]}
-          rotation={[0, Math.PI / 2, 0]}
-          scale={[7, 1.5, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.35}
-          color="#BAE6FD"
-          position={[6, 2.8, 3]}
-          rotation={[0, -Math.PI / 2, 0]}
-          scale={[6, 1.8, 1]}
-        />
-        <Lightformer
-          form="ring"
-          intensity={0.95}
-          color="#38BDF8"
-          position={[0, -3.5, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-          scale={9}
-        />
-      </group>
-    </Environment>
-  );
 }
 
 /**
@@ -183,6 +143,7 @@ export default function SceneCanvas({
   const [canvasReady, setCanvasReady] = useState(false);
   const [postReady, setPostReady] = useState(false);
   const [contextLost, setContextLost] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
   const unmountingRef = useRef(false);
 
   const activeTier = tierOverride ?? profile.performanceTier;
@@ -210,19 +171,47 @@ export default function SceneCanvas({
     () => true
   );
 
-  // Defer Canvas instantiation by 1 animation frame so Strict Mode mount-unmount-remount
-  // never creates and force-loses a throwaway WebGL context.
+  // Defer Canvas instantiation cleanly until post-paint idle so LCP & hydration never contend with WebGL bootup.
   useEffect(() => {
-    const rafId = window.requestAnimationFrame(() => {
+    let cancelled = false;
+    let postTimer: number | null = null;
+
+    const startCanvas = () => {
+      if (cancelled) return;
       setCanvasReady(true);
-    });
-    const postTimer = window.setTimeout(() => {
-      setPostReady(true);
-    }, 350);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(postTimer);
+      postTimer = window.setTimeout(() => {
+        if (!cancelled) setPostReady(true);
+      }, 350);
     };
+
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof idleWin.requestIdleCallback === 'function') {
+      const idleId = idleWin.requestIdleCallback(startCanvas, { timeout: 180 });
+      return () => {
+        cancelled = true;
+        idleWin.cancelIdleCallback?.(idleId);
+        if (postTimer !== null) window.clearTimeout(postTimer);
+      };
+    }
+
+    const rafId = window.requestAnimationFrame(startCanvas);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      if (postTimer !== null) window.clearTimeout(postTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onVisChange = () => {
+      setPageHidden(document.visibilityState === 'hidden');
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => document.removeEventListener('visibilitychange', onVisChange);
   }, []);
 
   const handleCreated = useCallback((state: RootState) => {
@@ -293,7 +282,7 @@ export default function SceneCanvas({
         {canvasReady ? (
           <Canvas
             dpr={activeSettings.dpr}
-            frameloop={contextLost ? 'never' : 'always'}
+            frameloop={contextLost || pageHidden ? 'never' : 'always'}
             camera={{
               position: [0, 0.25, 8.2],
               fov: SCENE_CONFIG.camera.fov,
@@ -308,9 +297,11 @@ export default function SceneCanvas({
             onCreated={handleCreated}
           >
             <color attach="background" args={['#040814']} />
-            <ambientLight intensity={0.28} />
+            <ambientLight intensity={activeTier === 'low' ? 0.42 : 0.28} />
             <directionalLight position={[2, 8, 6]} intensity={1.2} color="#F8FAFC" />
-            <StudioEnvironment />
+            {activeTier !== 'low' && (
+              <StudioEnvironment resolution={activeTier === 'high' ? 128 : 64} />
+            )}
 
             <FpsAutoGuard activeTier={activeTier} onStepDown={handleStepDown} />
 
@@ -333,15 +324,7 @@ export default function SceneCanvas({
             {children}
 
             {profile.enablePostprocessing && postReady && activeSettings.enablePostprocessing && (
-              <EffectComposer multisampling={0} enableNormalPass={false}>
-                <Bloom
-                  luminanceThreshold={1.2}
-                  luminanceSmoothing={0.25}
-                  mipmapBlur
-                  intensity={0.78}
-                />
-                <Vignette eskil={false} offset={0.22} darkness={0.68} />
-              </EffectComposer>
+              <PostProcessingEffects />
             )}
           </Canvas>
         ) : (

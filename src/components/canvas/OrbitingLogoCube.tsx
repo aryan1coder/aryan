@@ -40,18 +40,18 @@ function createCubeLabelTexture(
   brandColor: string
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 128;
+  canvas.width = 256;
+  canvas.height = 64;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '600 44px "Space Grotesk", system-ui, sans-serif';
+    ctx.font = '600 22px "Space Grotesk", system-ui, sans-serif';
     ctx.shadowColor = brandColor;
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 5;
     ctx.fillStyle = '#F8FAFC';
-    ctx.fillText(name, 256, 62);
+    ctx.fillText(name, 128, 31);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -104,7 +104,7 @@ export default function OrbitingLogoCube({
       logoPath: tech.logoPath,
       brandColor: tech.brandColor,
       needsLightTreatment: tech.needsLightTreatment,
-      size: 512,
+      size: 256,
     }).then((tex) => {
       if (active) setSvgTex(tex);
     });

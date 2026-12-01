@@ -50,8 +50,8 @@ export default function ConnectingLinesRig({
     ]);
 
     return {
-      primaryGeo: new THREE.TubeGeometry(primaryCurve, 220, 0.016, 8, false),
-      secondaryGeo: new THREE.TubeGeometry(secondaryCurve, 220, 0.012, 8, false),
+      primaryGeo: new THREE.TubeGeometry(primaryCurve, 96, 0.016, 6, false),
+      secondaryGeo: new THREE.TubeGeometry(secondaryCurve, 96, 0.012, 6, false),
     };
   }, []);
 

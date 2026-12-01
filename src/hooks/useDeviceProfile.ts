@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { detectPerformanceTier } from '@/lib/performance-tier';
 import type { DeviceProfile, DeviceTier } from '@/types';
 
@@ -48,39 +48,62 @@ function computeProfile(): DeviceProfile {
     dpr: perf.dpr,
     isTouch,
     prefersReducedMotion,
-    particleMultiplier: prefersReducedMotion ? Math.min(0.35, perf.particleMultiplier) : perf.particleMultiplier,
+    particleMultiplier: prefersReducedMotion
+      ? Math.min(0.35, perf.particleMultiplier)
+      : perf.particleMultiplier,
     reflectorResolution: perf.reflectorResolution,
     reflectorBlur: perf.reflectorBlur,
     multisampling: perf.multisampling,
-    enableReflector: true,
-    enablePostprocessing: !prefersReducedMotion,
+    enableReflector: perf.enableReflector,
+    enablePostprocessing: !prefersReducedMotion && perf.enablePostprocessing,
     enableCustomCursor: !isTouch && !prefersReducedMotion,
     maxOrbitCount: 19,
   };
 }
 
+let cachedProfile: DeviceProfile | null = null;
+const listeners = new Set<() => void>();
+let boundGlobals = false;
+let resizeTimer: number | null = null;
+
+function notifyAll() {
+  cachedProfile = computeProfile();
+  listeners.forEach((cb) => cb());
+}
+
+function ensureGlobalListeners() {
+  if (boundGlobals || typeof window === 'undefined') return;
+  boundGlobals = true;
+
+  const onResize = () => {
+    if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(notifyAll, 160);
+  };
+
+  const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  window.addEventListener('resize', onResize, { passive: true });
+  motionMq.addEventListener('change', notifyAll);
+}
+
+function subscribe(cb: () => void): () => void {
+  ensureGlobalListeners();
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
+}
+
+function getSnapshot(): DeviceProfile {
+  if (!cachedProfile) {
+    cachedProfile = computeProfile();
+  }
+  return cachedProfile;
+}
+
+function getServerSnapshot(): DeviceProfile {
+  return DEFAULT_PROFILE;
+}
+
 export function useDeviceProfile(): DeviceProfile {
-  const [profile, setProfile] = useState<DeviceProfile>(DEFAULT_PROFILE);
-
-  useEffect(() => {
-    let resizeTimer: number | null = null;
-    const update = () => setProfile(computeProfile());
-    const onResize = () => {
-      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(update, 150);
-    };
-    update();
-
-    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    window.addEventListener('resize', onResize, { passive: true });
-    motionMq.addEventListener('change', update);
-
-    return () => {
-      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-      window.removeEventListener('resize', onResize);
-      motionMq.removeEventListener('change', update);
-    };
-  }, []);
-
-  return profile;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

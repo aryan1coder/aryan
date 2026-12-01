@@ -66,8 +66,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/me/aryan-cutout.png',
-        width: 1792,
-        height: 2400,
+        width: 1024,
+        height: 1371,
         alt: 'Aryan Saxena — Full-Stack Developer & AI Builder',
       },
     ],

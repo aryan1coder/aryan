@@ -4,10 +4,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowUpRight, Layers, Menu, Sparkles, X } from 'lucide-react';
 import {
-  ALL_SECTION_IDS,
   CONTACT_INFO,
   PROFILE,
 } from '@/data/portfolio';
+import {
+  getActiveNavSectionId,
+  getScrollFraction,
+  invalidateScrollMetrics,
+} from '@/lib/scroll-engine';
 import { scrollToSection } from '@/hooks/useSmoothScroll';
 import LogoMark from '@/components/shared/LogoMark';
 import AudioController from '@/components/ui/AudioController';
@@ -48,38 +52,35 @@ export default function Navbar({ viewMode, onToggleViewMode }: NavbarProps) {
 
   useEffect(() => {
     let lastActive: NavSection['id'] = 'hero';
+    invalidateScrollMetrics();
+
     const updateScroll = () => {
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? window.scrollY / docHeight : 0;
-      const clamped = Math.max(0, Math.min(1, progress));
+      const sy = window.scrollY;
+      const vh = Math.max(1, window.innerHeight);
+      const clamped = getScrollFraction(sy, vh);
       if (progressBarRef.current) {
         progressBarRef.current.style.width = `${Math.round(clamped * 1000) / 10}%`;
       }
 
-      const viewportMid = window.scrollY + window.innerHeight * 0.42;
-      let current: NavSection['id'] = 'hero';
-      let bestTop = -Infinity;
-      for (const id of ALL_SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= viewportMid && el.offsetTop > bestTop) {
-          bestTop = el.offsetTop;
-          current = id;
-        }
-      }
+      const current = getActiveNavSectionId(sy, vh);
       if (current !== lastActive) {
         lastActive = current;
         setActiveId(current);
       }
     };
 
+    const handleResize = () => {
+      invalidateScrollMetrics();
+      updateScroll();
+    };
+
     updateScroll();
     window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
+      window.removeEventListener('resize', handleResize);
     };
   }, [viewMode]);
 
@@ -95,6 +96,11 @@ export default function Navbar({ viewMode, onToggleViewMode }: NavbarProps) {
   }, [mobileOpen]);
 
   const handleHeaderPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement | null)?.closest('button, a')) {
+      rawTiltX.set(0);
+      rawTiltY.set(0);
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
@@ -125,12 +131,16 @@ export default function Navbar({ viewMode, onToggleViewMode }: NavbarProps) {
           className="mx-auto flex max-w-[1400px] items-center justify-between gap-2.5"
         >
           {/* Top-Left Levitating Liquid-Glass Brand Orb */}
-          <div className="liquid-levitate-a pointer-events-auto">
+          <div className="pointer-events-auto relative">
+            <span
+              aria-hidden="true"
+              className="liquid-orb-shell liquid-blob-morph liquid-levitate-a pointer-events-none absolute inset-0 rounded-full"
+            />
             <button
               type="button"
               data-magnetic
               onClick={() => navigate('hero')}
-              className="liquid-orb-shell liquid-blob-morph group flex h-11 items-center gap-2.5 rounded-full px-4 text-left transition-transform duration-300 hover:scale-[1.04] sm:h-12 sm:px-5"
+              className="group relative z-10 flex h-11 items-center gap-2.5 rounded-full px-4 text-left transition-transform duration-300 hover:scale-[1.04] sm:h-12 sm:px-5"
             >
               <span className="font-anton-display text-base tracking-[0.09em] text-[#F8FAFC] transition-colors group-hover:text-[#00d4ff] sm:text-lg">
                 {PROFILE.monogram}
@@ -143,8 +153,11 @@ export default function Navbar({ viewMode, onToggleViewMode }: NavbarProps) {
           </div>
 
           {/* Top-Center Floating Liquid-Glass Droplets Cluster (Desktop) */}
-          <div className="liquid-levitate-b pointer-events-auto hidden lg:block">
-            <div className="liquid-orb-shell liquid-blob-morph relative flex h-12 items-center gap-1 overflow-hidden rounded-full px-2">
+          <div className="pointer-events-auto relative hidden lg:block">
+            <div
+              aria-hidden="true"
+              className="liquid-orb-shell liquid-blob-morph liquid-levitate-b pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+            >
               {/* Subtle Diamond-Blue Liquid Progress Crest */}
               <div
                 ref={progressBarRef}
@@ -152,7 +165,9 @@ export default function Navbar({ viewMode, onToggleViewMode }: NavbarProps) {
                 className="absolute bottom-0 left-0 h-[1.5px] bg-gradient-to-r from-[#38BDF8]/30 via-[#00d4ff] to-[#BAE6FD]"
                 style={{ width: '0%' }}
               />
+            </div>
 
+            <div className="relative z-10 flex h-12 items-center gap-1 rounded-full px-2">
               {PRIMARY_NAV_LINKS.map((sec) => {
                 const isActive = activeId === sec.id;
                 return (
@@ -184,8 +199,12 @@ export default function Navbar({ viewMode, onToggleViewMode }: NavbarProps) {
           </div>
 
           {/* Top-Right Levitating Liquid Orb Cluster: Recruiter View + Social Orbs + Sound + Mobile Sphere */}
-          <div className="liquid-levitate-c pointer-events-auto">
-            <div className="liquid-orb-shell liquid-blob-morph flex h-11 items-center gap-1.5 rounded-full px-2 sm:h-12 sm:px-2.5">
+          <div className="pointer-events-auto relative">
+            <span
+              aria-hidden="true"
+              className="liquid-orb-shell liquid-blob-morph liquid-levitate-c pointer-events-none absolute inset-0 rounded-full"
+            />
+            <div className="relative z-10 flex h-11 items-center gap-1.5 rounded-full px-2 sm:h-12 sm:px-2.5">
               <button
                 type="button"
                 data-magnetic

@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
+  CHAMBER_Y,
   CONTACT_INFO,
   MILESTONES,
   PROJECTS,
@@ -15,6 +17,7 @@ import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import {
   computeChamberCameraY,
   INITIAL_SCENE_PROGRESS,
+  invalidateScrollMetrics,
 } from '@/lib/scroll-engine';
 import type {
   Milestone,
@@ -23,35 +26,72 @@ import type {
   Technology,
   TimelineCategory,
 } from '@/types';
-import CinemaWallScene from '@/components/canvas/CinemaWallScene';
-import ContactCommandScene from '@/components/canvas/ContactCommandScene';
-import GoldenClockScene from '@/components/canvas/GoldenClockScene';
-import HeroFlyThroughScene from '@/components/canvas/HeroFlyThroughScene';
-import PortraitSpotlightScene from '@/components/canvas/PortraitSpotlightScene';
-import SceneCanvas from '@/components/canvas/SceneCanvas';
-import TechUniverseScene from '@/components/canvas/TechUniverseScene';
 import ContactCommandSection from '@/components/sections/ContactCommandSection';
 import HeroSection from '@/components/sections/HeroSection';
 import JourneyTimelineSection from '@/components/sections/JourneyTimelineSection';
 import PortraitSpotlightSection from '@/components/sections/PortraitSpotlightSection';
 import ProjectsWallSection from '@/components/sections/ProjectsWallSection';
 import TechUniverseSection from '@/components/sections/TechUniverseSection';
-import CertificateVerifyModal from '@/components/ui/CertificateVerifyModal';
 import { AudioProvider } from '@/components/ui/AudioController';
-import MagneticCursor from '@/components/ui/MagneticCursor';
 import Navbar from '@/components/ui/Navbar';
-import ProjectDetailModal from '@/components/ui/ProjectDetailModal';
-import RecruiterView from '@/components/ui/RecruiterView';
 import ScrollAwakeningOverlay, {
   type ScrollAwakeningHandle,
 } from '@/components/ui/ScrollAwakeningOverlay';
-import TechInspectDrawer from '@/components/ui/TechInspectDrawer';
+
+// Lazy-load 3D WebGL runtime + off-screen chambers, Recruiter view, custom cursor & modals
+const SceneCanvas = dynamic(() => import('@/components/canvas/SceneCanvas'), {
+  ssr: false,
+  loading: () => (
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 z-0 bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.22),#040814_72%)]"
+    />
+  ),
+});
+const HeroFlyThroughScene = dynamic(
+  () => import('@/components/canvas/HeroFlyThroughScene'),
+  { ssr: false }
+);
+const TechUniverseScene = dynamic(
+  () => import('@/components/canvas/TechUniverseScene'),
+  { ssr: false }
+);
+const GoldenClockScene = dynamic(
+  () => import('@/components/canvas/GoldenClockScene'),
+  { ssr: false }
+);
+const CinemaWallScene = dynamic(
+  () => import('@/components/canvas/CinemaWallScene'),
+  { ssr: false }
+);
+const PortraitSpotlightScene = dynamic(
+  () => import('@/components/canvas/PortraitSpotlightScene'),
+  { ssr: false }
+);
+const ContactCommandScene = dynamic(
+  () => import('@/components/canvas/ContactCommandScene'),
+  { ssr: false }
+);
+const RecruiterView = dynamic(() => import('@/components/ui/RecruiterView'));
+const MagneticCursor = dynamic(() => import('@/components/ui/MagneticCursor'), {
+  ssr: false,
+});
+const TechInspectDrawer = dynamic(() => import('@/components/ui/TechInspectDrawer'), {
+  ssr: false,
+});
+const ProjectDetailModal = dynamic(() => import('@/components/ui/ProjectDetailModal'), {
+  ssr: false,
+});
+const CertificateVerifyModal = dynamic(
+  () => import('@/components/ui/CertificateVerifyModal'),
+  { ssr: false }
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function PortfolioExperience() {
   const profile = useDeviceProfile();
-  useSmoothScroll(!profile.prefersReducedMotion);
+  useSmoothScroll(!profile.prefersReducedMotion && !profile.isTouch);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const awakeningRef = useRef<ScrollAwakeningHandle>(null);
@@ -68,6 +108,14 @@ export default function PortfolioExperience() {
   });
 
   const [viewMode, setViewMode] = useState<'3d' | 'recruiter'>('3d');
+  const [mountedChambers, setMountedChambers] = useState({
+    universe: false,
+    timeline: false,
+    projects: false,
+    about: false,
+    contact: false,
+  });
+  const mountedChambersRef = useRef(mountedChambers);
   const [techFilter, setTechFilter] = useState<'ALL' | TechCategory>('ALL');
   const [hoveredTech, setHoveredTech] = useState<Technology | null>(null);
   const [inspectingTech, setInspectingTech] = useState<Technology | null>(null);
@@ -109,10 +157,12 @@ export default function PortfolioExperience() {
 
   const selectedProject = PROJECTS[selectedProjectIndex] ?? PROJECTS[0]!;
 
-  // Unified GSAP ScrollTrigger + native scroll coordinate engine (deduplicated per scrollY)
+  // Unified GSAP ScrollTrigger + cached scroll coordinate engine (zero forced layout during scroll)
   useEffect(() => {
     if (viewMode !== '3d') return;
+    invalidateScrollMetrics();
     let lastScrollY = -1;
+
     const ctx = gsap.context(() => {
       const sync = (force = false) => {
         const currentY = window.scrollY;
@@ -122,6 +172,27 @@ export default function PortfolioExperience() {
         const { activeCameraY, progress } = computeChamberCameraY(currentY, vh);
         sceneProgressRef.current = { ...progress, activeCameraY };
         awakeningRef.current?.updateProgress(progress.overall);
+
+        // Proximity-gated mounting of off-screen chambers (46-unit pre-roll lead + Hero scroll threshold)
+        const cur = mountedChambersRef.current;
+        const needUniv =
+          !cur.universe &&
+          (progress.hero > 0.12 || Math.abs(activeCameraY - CHAMBER_Y.universe) < 46);
+        const needTime = !cur.timeline && Math.abs(activeCameraY - CHAMBER_Y.timeline) < 46;
+        const needProj = !cur.projects && Math.abs(activeCameraY - CHAMBER_Y.projects) < 46;
+        const needAbt = !cur.about && Math.abs(activeCameraY - CHAMBER_Y.manifesto) < 46;
+        const needCont = !cur.contact && Math.abs(activeCameraY - CHAMBER_Y.contact) < 46;
+        if (needUniv || needTime || needProj || needAbt || needCont) {
+          const next = {
+            universe: cur.universe || needUniv,
+            timeline: cur.timeline || needTime,
+            projects: cur.projects || needProj,
+            about: cur.about || needAbt,
+            contact: cur.contact || needCont,
+          };
+          mountedChambersRef.current = next;
+          setMountedChambers(next);
+        }
 
         if (
           epochOverrideRef.current.active &&
@@ -161,7 +232,10 @@ export default function PortfolioExperience() {
       };
 
       const onScroll = () => sync(false);
-      const onResize = () => sync(true);
+      const onResize = () => {
+        invalidateScrollMetrics();
+        sync(true);
+      };
 
       sync(true);
       const trigger = ScrollTrigger.create({
@@ -182,7 +256,9 @@ export default function PortfolioExperience() {
       };
     }, rootRef);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+    };
   }, [viewMode]);
 
   const handleStepTech = useCallback(
@@ -286,7 +362,7 @@ export default function PortfolioExperience() {
 
         {viewMode === '3d' && <ScrollAwakeningOverlay ref={awakeningRef} />}
 
-        <MagneticCursor />
+        {profile.enableCustomCursor && <MagneticCursor />}
         <Navbar viewMode={viewMode} onToggleViewMode={handleToggleViewMode} />
 
         {viewMode === '3d' ? (
@@ -298,37 +374,47 @@ export default function PortfolioExperience() {
             >
               <HeroFlyThroughScene sceneProgressRef={sceneProgressRef} />
 
-              <TechUniverseScene
-                sceneProgressRef={sceneProgressRef}
-                categoryFilter={techFilter}
-                selectedTechId={inspectingTech?.id ?? null}
-                onHoverTech={setHoveredTech}
-                onSelectTech={setInspectingTech}
-              />
+              {mountedChambers.universe && (
+                <TechUniverseScene
+                  sceneProgressRef={sceneProgressRef}
+                  categoryFilter={techFilter}
+                  selectedTechId={inspectingTech?.id ?? null}
+                  onHoverTech={setHoveredTech}
+                  onSelectTech={setInspectingTech}
+                />
+              )}
 
-              <GoldenClockScene
-                sceneProgressRef={sceneProgressRef}
-                milestones={MILESTONES}
-                allFilteredMilestones={filteredMilestones}
-                selectedArcIndex={selectedArcIndex}
-                focusedEpochIndex={effectiveEpoch}
-                selectedMilestoneId={focusedMilestone.id}
-                onSelectEpoch={(idx) => handleSelectEpoch(idx)}
-                onSelectMilestone={setVerifyingMilestone}
-              />
+              {mountedChambers.timeline && (
+                <GoldenClockScene
+                  sceneProgressRef={sceneProgressRef}
+                  milestones={MILESTONES}
+                  allFilteredMilestones={filteredMilestones}
+                  selectedArcIndex={selectedArcIndex}
+                  focusedEpochIndex={effectiveEpoch}
+                  selectedMilestoneId={focusedMilestone.id}
+                  onSelectEpoch={(idx) => handleSelectEpoch(idx)}
+                  onSelectMilestone={setVerifyingMilestone}
+                />
+              )}
 
-              <CinemaWallScene
-                sceneProgressRef={sceneProgressRef}
-                selectedIndex={selectedProjectIndex}
-                onSelectProject={(idx) => handleFocusProject(idx, true)}
-              />
+              {mountedChambers.projects && (
+                <CinemaWallScene
+                  sceneProgressRef={sceneProgressRef}
+                  selectedIndex={selectedProjectIndex}
+                  onSelectProject={(idx) => handleFocusProject(idx, true)}
+                />
+              )}
 
-              <PortraitSpotlightScene sceneProgressRef={sceneProgressRef} />
+              {mountedChambers.about && (
+                <PortraitSpotlightScene sceneProgressRef={sceneProgressRef} />
+              )}
 
-              <ContactCommandScene
-                sceneProgressRef={sceneProgressRef}
-                onSelectChannel={handleContactChannel}
-              />
+              {mountedChambers.contact && (
+                <ContactCommandScene
+                  sceneProgressRef={sceneProgressRef}
+                  onSelectChannel={handleContactChannel}
+                />
+              )}
             </SceneCanvas>
 
             {/* Scrollable Spatial Section Overlays */}
@@ -363,9 +449,9 @@ export default function PortfolioExperience() {
               />
 
               <PortraitSpotlightSection />
-
-              <ContactCommandSection />
             </main>
+
+            <ContactCommandSection />
           </>
         ) : (
           <RecruiterView
@@ -376,24 +462,30 @@ export default function PortfolioExperience() {
           />
         )}
 
-        {/* Accessible Drawers & Modals */}
-        <TechInspectDrawer
-          tech={inspectingTech}
-          onClose={() => setInspectingTech(null)}
-          onStep={handleStepTech}
-        />
+        {/* Accessible Drawers & Modals (mounted cleanly on demand) */}
+        {inspectingTech && (
+          <TechInspectDrawer
+            tech={inspectingTech}
+            onClose={() => setInspectingTech(null)}
+            onStep={handleStepTech}
+          />
+        )}
 
-        <ProjectDetailModal
-          project={projectDossierOpen ? selectedProject : null}
-          totalCount={PROJECTS.length}
-          onClose={() => setProjectDossierOpen(false)}
-          onStep={handleStepProject}
-        />
+        {projectDossierOpen && (
+          <ProjectDetailModal
+            project={selectedProject}
+            totalCount={PROJECTS.length}
+            onClose={() => setProjectDossierOpen(false)}
+            onStep={handleStepProject}
+          />
+        )}
 
-        <CertificateVerifyModal
-          milestone={verifyingMilestone}
-          onClose={() => setVerifyingMilestone(null)}
-        />
+        {verifyingMilestone && (
+          <CertificateVerifyModal
+            milestone={verifyingMilestone}
+            onClose={() => setVerifyingMilestone(null)}
+          />
+        )}
       </div>
     </AudioProvider>
   );
