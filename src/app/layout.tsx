@@ -1,38 +1,33 @@
 import type { Metadata, Viewport } from 'next';
-import { Anton, Cinzel, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
-import { CONTACT_INFO, PROFILE } from '@/data/portfolio';
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
+import { CONTACT_INFO, PROFILE, profile } from '@/data/portfolio';
 import './globals.css';
 
-const anton = Anton({
+const geistSans = Geist({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-geist-sans',
+  display: 'swap',
+});
+
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-geist-mono',
+  display: 'swap',
+});
+
+const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
   weight: '400',
-  variable: '--font-anton',
-  display: 'swap',
-});
-
-const cinzel = Cinzel({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-cinzel',
-  display: 'swap',
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jetbrains-mono',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
   display: 'swap',
 });
 
 export const viewport: Viewport = {
-  themeColor: '#040814',
+  themeColor: '#080808',
+  colorScheme: 'dark light',
   width: 'device-width',
   initialScale: 1,
 };
@@ -43,16 +38,16 @@ export const metadata: Metadata = {
   description: PROFILE.seo.description,
   keywords: [
     'Aryan Saxena',
+    'aryan1coder',
     'Full-Stack Web Developer',
-    'AI Builder',
+    'AI & GenAI Builder',
+    'Hackathon Finalist',
     'Bhopal Developer',
-    'MP Web Studios',
     'Next.js Portfolio',
-    'Three.js 3D Portfolio',
-    'React Three Fiber',
+    'Three.js Developer',
   ],
-  authors: [{ name: PROFILE.brandName, url: CONTACT_INFO.githubUrl }],
-  creator: PROFILE.brandName,
+  authors: [{ name: profile.name, url: CONTACT_INFO.githubUrl }],
+  creator: profile.name,
   alternates: {
     canonical: '/',
   },
@@ -60,7 +55,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     url: '/',
-    siteName: `${PROFILE.brandName} — The Creative Universe`,
+    siteName: `${profile.name} (${profile.handle})`,
     title: PROFILE.seo.title,
     description: PROFILE.seo.description,
     images: [
@@ -68,7 +63,7 @@ export const metadata: Metadata = {
         url: '/me/aryan-cutout.png',
         width: 1024,
         height: 1371,
-        alt: 'Aryan Saxena — Full-Stack Developer & AI Builder',
+        alt: `${profile.name} — ${profile.tagline}`,
       },
     ],
   },
@@ -92,8 +87,10 @@ export default function RootLayout({
   const personJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    name: PROFILE.brandName,
-    jobTitle: 'Full-Stack Web Developer & AI Builder',
+    name: profile.name,
+    alternateName: profile.handle,
+    jobTitle: profile.tagline,
+    url: profile.links.domain,
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Bhopal',
@@ -101,22 +98,30 @@ export default function RootLayout({
       addressCountry: 'IN',
     },
     email: `mailto:${CONTACT_INFO.email}`,
-    telephone: CONTACT_INFO.phoneRaw,
-    sameAs: [CONTACT_INFO.githubUrl, CONTACT_INFO.linkedinUrl],
+    sameAs: [
+      CONTACT_INFO.githubUrl,
+      CONTACT_INFO.githubSecondaryUrl,
+      CONTACT_INFO.linkedinUrl,
+    ],
   };
 
   return (
     <html
       lang="en"
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${anton.variable} ${cinzel.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
     >
-      <body suppressHydrationWarning className="min-h-screen bg-[#040814] font-sans text-[#F8FAFC] antialiased selection:bg-[#38BDF8] selection:text-[#040814]">
-        <a
-          href="#hero"
-          suppressHydrationWarning
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[#38BDF8] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-[#040814]"
-        >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;}}catch(e){}",
+          }}
+        />
+      </head>
+      <body suppressHydrationWarning>
+        <a href="#main" className="skip-link" suppressHydrationWarning>
           Skip to content
         </a>
         <script
